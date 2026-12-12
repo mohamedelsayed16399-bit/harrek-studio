@@ -706,6 +706,22 @@ function limb(ctx, x, y, l1, l2, aDeg, bendDeg, w, color) {
   return { x: ex, y: ey, a: B };
 }
 
+function legIK(ctx, hx, hy, fx, fy, l1, l2, w, color) {
+  let dx = fx - hx, dy = fy - hy;
+  let d = Math.hypot(dx, dy) || 0.001;
+  const maxD = (l1 + l2) * 0.995;
+  if (d > maxD) { const k = maxD / d; dx *= k; dy *= k; d = maxD; fx = hx + dx; fy = hy + dy; }
+  const base = Math.atan2(dy, dx);
+  const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+  const a = Math.acos(cosA);
+  const kx = hx + Math.cos(base - a) * l1;
+  const ky = hy + Math.sin(base - a) * l1;
+  cap(ctx, hx, hy, kx, ky, w, color);
+  cap(ctx, kx, ky, fx, fy, w * 0.9, color);
+  circle(ctx, kx, ky, w * 0.5, color);
+  return { x: fx, y: fy };
+}
+
 function hand(ctx, x, y, ang, u, skin) {
   ctx.save();
   ctx.translate(x, y);
@@ -750,7 +766,7 @@ TYPES.char = {
   ]),
   create: (proj) => ({
     p: {
-      x: proj.w / 2, y: proj.h * 0.62, scale: 1, rot: 0, opacity: 1,
+      x: proj.w / 2, y: Math.round(proj.h * 0.88 - (proj.h * 0.34) / 2), scale: 1, rot: 0, opacity: 1,
       body: 'man', height: Math.round(proj.h * 0.34), armR: 7, armL: -7, legR: 0, legL: 0,
       lean: 0, bob: 0, head: 0, mouth: 0, eye: 1,
       skin: '#e8b98d', shirt: '#4f63e8', pants: '#2c3a5e', hair: '#241a16',
@@ -774,9 +790,9 @@ TYPES.char = {
     const headRy = (kid ? 18.5 : woman ? 16 : 16) * u;
     const legLen = (kid ? 34 : woman ? 43 : 42) * u;
     const torsoLen = (kid ? 24 : woman ? 26 : 27) * u;
-    const shW = (kid ? 10 : woman ? 9.6 : 11.5) * u;
-    const waistW = (kid ? 9.4 : woman ? 7.6 : 9.6) * u;
-    const hipW = (kid ? 9.8 : woman ? 10.4 : 10) * u;
+    const shW = (kid ? 9.4 : woman ? 8.6 : 10.2) * u;
+    const waistW = (kid ? 8.6 : woman ? 7 : 8.8) * u;
+    const hipW = (kid ? 9 : woman ? 9.6 : 9.2) * u;
     const armW = (kid ? 7.4 : woman ? 6.8 : 8) * u;
     const legW = (kid ? 8.4 : woman ? 8.6 : 9) * u;
     const neckH = 4.6 * u;
@@ -816,14 +832,43 @@ TYPES.char = {
       ctx.restore();
     }
 
+    /* مفاصل الكتف في إطار الجسم المائل */
+    const rotPt = (px, py) => ({
+      x: px * Math.cos(lean) - py * Math.sin(lean),
+      y: hipY + px * Math.sin(lean) + py * Math.cos(lean)
+    });
+    const shLy = rotPt(-shW * 0.84, -torsoLen + 2.5 * u);
+    const shRy = rotPt(shW * 0.84, -torsoLen + 2.5 * u);
+    const groundY = feetY + clamp(bob, 0, 4 * u);
+
+    const legAt = (sgn, ang, colr, sDark, sLight) => {
+      const hx = sgn * hipW * 0.78, hy = hipY;
+      const stride = Math.sin(((ang || 0) * Math.PI) / 180) * legLen * 0.62;
+      const fx = hx + stride;
+      const fy = Math.min(groundY, hy + legLen * 0.98);
+      legIK(ctx, hx, hy, fx, fy, legLen * 0.5, legLen * 0.5, legW, colr);
+      shoe(ctx, { x: fx, y: fy, a: 0 }, u, sDark, sLight);
+    };
+
+    const armAt = (pt, ang, skinCol) => {
+      const A = (((ang || 0) + leanDeg) * Math.PI) / 180;
+      const hd = limb(ctx, pt.x, pt.y, 18 * u, 16 * u, (ang || 0) + leanDeg, 10, armW, skinCol);
+      const sx = pt.x + Math.sin(A) * 5.5 * u, sy = pt.y + Math.cos(A) * 5.5 * u;
+      cap(ctx, pt.x, pt.y, sx, sy, armW * 1.12, shirt);
+      circle(ctx, pt.x, pt.y, armW * 0.66, shirt);
+      hand(ctx, hd.x, hd.y, hd.a, u, skinCol);
+    };
+
+    /* حوض البنطلون */
+    ctx.fillStyle = pants;
+    rr(ctx, -hipW * 0.95, hipY - 5 * u, hipW * 1.9, 12 * u, 4 * u);
+    ctx.fill();
+
     /* ---- الرجل الخلفية ---- */
-    let f = limb(ctx, -hipW * 0.85, hipY, legLen * 0.52, legLen * 0.5, P.legL || 0, -5, legW, shade(pants, -0.07));
-    shoe(ctx, f, u, '#12151f', shade(pants, -0.24));
+    legAt(-1, P.legL || 0, shade(pants, -0.08), '#12151f', shade(pants, -0.26));
 
     /* ---- الذراع الخلفية ---- */
-    const armA = (a, bend) => limb(ctx, -shW * 0.92, hipY - torsoLen + 3 * u, 18 * u, 16 * u, a + leanDeg, bend, armW, shade(skin, -0.07));
-    let hd = armA(P.armL || 0, 10);
-    hand(ctx, hd.x, hd.y, hd.a, u, shade(skin, -0.07));
+    armAt(shLy, P.armL || 0, shade(skin, -0.07));
 
     /* ---- الجسم ---- */
     ctx.save();
@@ -857,46 +902,21 @@ TYPES.char = {
     ctx.fill();
 
     /* ياقة */
-    ctx.fillStyle = shade(shirt, 0.16);
+    ctx.strokeStyle = shade(shirt, -0.14);
+    ctx.lineWidth = 1.6 * u;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-4.6 * u, ty - 0.6 * u);
-    ctx.quadraticCurveTo(0, ty + 4.6 * u, 4.6 * u, ty - 0.6 * u);
-    ctx.quadraticCurveTo(0, ty + 1.2 * u, -4.6 * u, ty - 0.6 * u);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-4.2 * u, ty + 0.2 * u);
+    ctx.quadraticCurveTo(0, ty + 3.6 * u, 4.2 * u, ty + 0.2 * u);
+    ctx.stroke();
 
-    /* أكمام */
-    ctx.fillStyle = shirt;
-    [[-1, P.armL || 0], [1, P.armR || 0]].forEach(([sgn, a]) => {
-      const ang = ((a + leanDeg) * Math.PI) / 180;
-      ctx.save();
-      ctx.translate(sgn * shW * 0.92, ty + 3 * u);
-      ctx.rotate(-ang);
-      rr(ctx, -armW * 0.72, -armW * 0.4, armW * 1.44, 8 * u, armW * 0.6);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    /* حوض البنطلون */
-    ctx.fillStyle = pants;
-    rr(ctx, -hipW * 0.98, -4 * u, hipW * 1.96, 12 * u, 4 * u);
-    ctx.fill();
     ctx.restore();
 
     /* ---- الرجل الأمامية ---- */
-    f = limb(ctx, hipW * 0.85, hipY, legLen * 0.52, legLen * 0.5, P.legR || 0, -5, legW, pants);
-    shoe(ctx, f, u, '#171b28', shade(pants, -0.16));
+    legAt(1, P.legR || 0, pants, '#171b28', shade(pants, -0.18));
 
     /* ---- الذراع الأمامية ---- */
-    hd = limb(ctx, shW * 0.92, hipY - torsoLen + 3 * u, 18 * u, 16 * u, (P.armR || 0) + leanDeg, 10, armW, skin);
-    hand(ctx, hd.x, hd.y, hd.a, u, skin);
-    ctx.fillStyle = shirt;
-    ctx.save();
-    ctx.translate(shW * 0.92, hipY - torsoLen + 3 * u);
-    ctx.rotate(-(((P.armR || 0) + leanDeg) * Math.PI) / 180);
-    rr(ctx, -armW * 0.72, -armW * 0.4, armW * 1.44, 8 * u, armW * 0.6);
-    ctx.fill();
-    ctx.restore();
+    armAt(shRy, P.armR || 0, skin);
 
     /* ---- الرأس ---- */
     ctx.save();
@@ -934,8 +954,8 @@ TYPES.char = {
 
     /* عينين */
     const eOpen = clamp(P.eye === undefined ? 1 : P.eye, 0, 1);
-    const eyeY = -headRy * 0.02, eyeX = headRx * 0.38;
-    const rx = headRx * 0.23, ry = headRy * 0.24;
+    const eyeY = -headRy * 0.02, eyeX = headRx * 0.35;
+    const rx = headRx * 0.2, ry = headRy * 0.21;
     [-1, 1].forEach(sgn => {
       const cx = sgn * eyeX;
       if (eOpen > 0.18) {
@@ -1026,8 +1046,8 @@ TYPES.char = {
         ctx.quadraticCurveTo(-headRx * 1.05, -headRy * 1.3, 0, -headRy * 1.28);
         ctx.quadraticCurveTo(headRx * 1.05, -headRy * 1.3, headRx * 1.03, -headRy * 0.12);
         ctx.quadraticCurveTo(headRx * 0.86, -headRy * 0.62, headRx * 0.5, -headRy * 0.5);
-        ctx.quadraticCurveTo(headRx * 0.22, -headRy * 0.34, -headRx * 0.05, -headRy * 0.55);
-        ctx.quadraticCurveTo(-headRx * 0.45, -headRy * 0.72, -headRx * 1.03, -headRy * 0.12);
+        ctx.quadraticCurveTo(headRx * 0.22, -headRy * 0.52, -headRx * 0.05, -headRy * 0.7);
+        ctx.quadraticCurveTo(-headRx * 0.45, -headRy * 0.86, -headRx * 1.03, -headRy * 0.12);
       }
       ctx.closePath();
       ctx.fill();
@@ -1073,13 +1093,17 @@ TYPES.prop = {
     { key: 'spin', label: 'الدوران الداخلي', kind: 'num', min: -1440, max: 1440, step: 1, unit: '°' },
     { key: 'flip', label: 'الاتجاه', kind: 'select', options: [['1', 'يمين'], ['-1', 'شمال']] }
   ]),
-  create: (proj, opts) => ({
-    p: {
-      x: proj.w / 2, y: proj.h * 0.72, scale: 1, rot: 0, opacity: 1,
-      kind: (opts && opts.kind) || 'car', size: Math.round(proj.w * 0.5),
-      color: (opts && opts.color) || PROP_COLORS[(opts && opts.kind) || 'car'], spin: 0, flip: '1'
-    }
-  }),
+  create: (proj, opts) => {
+    const o = opts || {};
+    const kind = o.kind || (o.p && o.p.kind) || 'car';
+    return {
+      p: {
+        x: proj.w / 2, y: Math.round(proj.h * 0.72), scale: 1, rot: 0, opacity: 1,
+        kind: kind, size: Math.round(proj.w * 0.5),
+        color: o.color || PROP_COLORS[kind] || '#e0554a', spin: 0, flip: '1'
+      }
+    };
+  },
   bounds: (L, P) => ({ w: P.size, h: P.size * 0.7 }),
   draw: (ctx, L, P) => {
     const s = P.size || 300, col = typeof P.color === 'string' ? P.color : '#e0554a';
@@ -1909,8 +1933,8 @@ const POSES = {
       ];
       L.anim.armR = [{ t: 0, v: 8, e: 'out' }, { t: round2(d * 0.4), v: 150, e: 'out' }, { t: round2(d * 0.8), v: 10, e: 'inout' }];
       L.anim.armL = [{ t: 0, v: -8, e: 'out' }, { t: round2(d * 0.4), v: -150, e: 'out' }, { t: round2(d * 0.8), v: -10, e: 'inout' }];
-      L.anim.legR = [{ t: 0, v: 0, e: 'out' }, { t: round2(d * 0.4), v: -18, e: 'out' }, { t: round2(d * 0.8), v: 0, e: 'inout' }];
-      L.anim.legL = [{ t: 0, v: 0, e: 'out' }, { t: round2(d * 0.4), v: 18, e: 'out' }, { t: round2(d * 0.8), v: 0, e: 'inout' }];
+      L.anim.legR = [{ t: 0, v: 0, e: 'out' }, { t: round2(d * 0.4), v: 20, e: 'out' }, { t: round2(d * 0.8), v: 0, e: 'inout' }];
+      L.anim.legL = [{ t: 0, v: 0, e: 'out' }, { t: round2(d * 0.4), v: -20, e: 'out' }, { t: round2(d * 0.8), v: 0, e: 'inout' }];
     }
   },
   talk: {
@@ -1941,7 +1965,7 @@ function tplDemo() {
   const W = proj.w, H = proj.h;
   const bg = newLayer('bg', proj, { p: { kind: 'night' }, name: 'مدينة بالليل' });
   const car = newLayer('prop', proj, { name: 'سيارة', p: { kind: 'car', size: W * 0.44, color: '#e0554a', x: -W * 0.3, y: H * 0.955 } });
-  const ch = newLayer('char', proj, { name: 'شخصية', p: { x: W * 0.34, y: H * 0.7, height: Math.round(H * 0.34), hairStyle: 'short', shirt: '#5b6bff' } });
+  const ch = newLayer('char', proj, { name: 'شخصية', p: { x: W * 0.34, y: Math.round(H * 0.885 - H * 0.17), height: Math.round(H * 0.34), hairStyle: 'short', shirt: '#5b6bff' } });
   const t1 = newLayer('text', proj, { name: 'العنوان', p: { text: 'حرّك', size: 190, weight: '900', y: H * 0.16, color: '#ffffff', stroke: 6 } });
   const t2 = newLayer('text', proj, { name: 'سطر فرعي', p: { text: 'استوديو أنيميشن من المتصفح', size: 58, weight: '600', y: H * 0.245, color: '#a9b8ff' } });
   proj.layers = [bg, ch, car, t1, t2];
@@ -1965,8 +1989,8 @@ function tplStory() {
   const proj = baseProject('حوار', '9:16', 10);
   const W = proj.w, H = proj.h;
   const bg = newLayer('bg', proj, { p: { kind: 'room' }, name: 'أوضة' });
-  const a = newLayer('char', proj, { name: 'سارة', p: { x: W * 0.3, y: H * 0.73, height: Math.round(H * 0.3), shirt: '#e0557a', hair: '#3b2418', hairStyle: 'long' } });
-  const b = newLayer('char', proj, { name: 'أحمد', p: { x: W * 0.7, y: H * 0.73, height: Math.round(H * 0.31), shirt: '#3aa66b', hair: '#171310', hairStyle: 'short' } });
+  const a = newLayer('char', proj, { name: 'سارة', p: { x: W * 0.3, y: Math.round(H * 0.9 - H * 0.15), height: Math.round(H * 0.3), shirt: '#e0557a', hair: '#3b2418', hairStyle: 'long' } });
+  const b = newLayer('char', proj, { name: 'أحمد', p: { x: W * 0.7, y: Math.round(H * 0.9 - H * 0.155), height: Math.round(H * 0.31), shirt: '#3aa66b', hair: '#171310', hairStyle: 'short' } });
   const l1 = newLayer('text', proj, { name: 'كلام سارة', p: { text: 'إزيك يا أحمد؟', size: 62, weight: '700', color: '#ffffff', x: W * 0.3, y: H * 0.35, stroke: 5 } });
   const l2 = newLayer('text', proj, { name: 'كلام أحمد', p: { text: 'تمام، إنتي أخبارك؟', size: 62, weight: '700', color: '#ffe9a8', x: W * 0.7, y: H * 0.44, stroke: 5 } });
   const l3 = newLayer('text', proj, { name: 'العنوان', p: { text: 'حوار في أوضة', size: 74, weight: '900', color: '#ffffff', y: H * 0.1 } });
@@ -2011,7 +2035,7 @@ function tplWalk() {
   const proj = baseProject('مشي في المدينة', '9:16', 8);
   const W = proj.w, H = proj.h;
   const bg = newLayer('bg', proj, { p: { kind: 'sunset' }, name: 'غروب' });
-  const ch = newLayer('char', proj, { name: 'ماشي', p: { x: W * 1.15, y: H * 0.76, height: Math.round(H * 0.3), shirt: '#ff8a4c', pants: '#22293d', hairStyle: 'short' } });
+  const ch = newLayer('char', proj, { name: 'ماشي', p: { x: W * 1.15, y: Math.round(H * 0.925 - H * 0.15), height: Math.round(H * 0.3), shirt: '#ff8a4c', pants: '#22293d', hairStyle: 'short' } });
   const b1 = newLayer('prop', proj, { name: 'عمارة', p: { kind: 'building', size: H * 0.34, color: '#3a2350', x: W * 0.15, y: H * 0.72 } });
   const b2 = newLayer('prop', proj, { name: 'عمارة', p: { kind: 'building', size: H * 0.26, color: '#4a2c5e', x: W * 0.78, y: H * 0.76 } });
   proj.layers = [bg, b1, b2, ch];
@@ -2964,4 +2988,4 @@ document.addEventListener('DOMContentLoaded', boot);
 
 </script>
 </body>
-</html>
+  </html>
