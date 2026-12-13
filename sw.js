@@ -1,7 +1,7 @@
 /* حرّك — عامل خدمة للأوفلاين
    الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
    الملفات التانية: الكاش الأول. */
-const CACHE = 'harrek-v25';
+const CACHE = 'harrek-v26';
 const CORE = ['./index.html', './app.css', './app-core.js', './app-scene.js', './app-anim.js', './app-export.js', './app-ui.js', './app-ui-inspector.js', './app-ui-media.js', './app-ui-share.js', './app-ui-events.js', './app-ui-extra.js', './mp4-muxer.v1.min.js', './bg-eg.js', './music.js', './episode.js', './kufi.js',
   './manifest.webmanifest', './bg-street-night.svg', './bg-room.svg'];
 
@@ -50,6 +50,27 @@ self.addEventListener('fetch', e => {
         return res;
       } catch (err) {
         const hit = await caches.match('./index.html', { ignoreSearch: true });
+        if (hit && hit.headers.get('content-length') !== '0') return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  /* ملفات الكود: شبكة الأول — عشان التحديث يوصل من غير ما المستخدم يعمل refresh مرتين.
+     لو مفيش نت، الكاش الاحتياطي بيشتغل زي الأول. */
+  const isCode = /\.(js|css)$/i.test(url.pathname);
+  if (isCode) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok && res.type === 'basic') {
+          const c = await caches.open(CACHE);
+          c.put(req, res.clone());
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req, { ignoreSearch: true });
         if (hit && hit.headers.get('content-length') !== '0') return hit;
         throw err;
       }
