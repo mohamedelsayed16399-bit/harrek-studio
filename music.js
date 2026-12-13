@@ -321,7 +321,9 @@
     if (add) add.onclick = async () => {
       add.disabled = true; add.textContent = 'بيتولّد…';
       try {
-        const dur = sceneDur();
+        /* الموسيقى بتغطي المشروع كله مش المشهد الحالي — لوب متكرر بطول المشروع */
+        const projDur = (typeof S !== 'undefined' && S.proj && S.proj.duration) ? S.proj.duration : 0;
+        const dur = Math.max(sceneDur(), projDur);
         const m = await buildMusic(ST.key, bpmOf(), ST.inten, dur);
         stopPreview();
         H.closeModal();
