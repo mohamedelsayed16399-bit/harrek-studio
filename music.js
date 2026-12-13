@@ -322,7 +322,8 @@
       add.disabled = true; add.textContent = 'بيتولّد…';
       try {
         /* الموسيقى بتغطي المشروع كله مش المشهد الحالي — لوب متكرر بطول المشروع */
-        const projDur = (typeof S !== 'undefined' && S.proj && S.proj.duration) ? S.proj.duration : 0;
+        let projDur = 0;
+        try { projDur = H.S().proj.duration || 0; } catch (e) { projDur = 0; }
         const dur = Math.max(sceneDur(), projDur);
         const m = await buildMusic(ST.key, bpmOf(), ST.inten, dur);
         stopPreview();
