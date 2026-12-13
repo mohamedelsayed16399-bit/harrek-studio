@@ -2572,6 +2572,66 @@ function registerAudio(id, name, buffer, blob) {
   return rec;
 }
 
+/* ---------- تخزين دائم في IndexedDB (الملفات الكبيرة متتخزنهاش في localStorage) ---------- */
+let _adb = null;
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (_adb) return res(_adb);
+    try {
+      const rq = indexedDB.open('harrek-audio', 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('files', { keyPath: 'id' }); };
+      rq.onsuccess = () => { _adb = rq.result; res(_adb); };
+      rq.onerror = () => rej(rq.error);
+    } catch (e) { rej(e); }
+  });
+}
+
+async function idbSave(id, name, blob) {
+  if (!blob) return false;
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put({ id: id, name: name, blob: blob });
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+async function idbAll() {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const rq = db.transaction('files', 'readonly').objectStore('files').getAll();
+      rq.onsuccess = () => res(rq.result || []);
+      rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { return []; }
+}
+
+async function idbRestore() {
+  const rows = await idbAll();
+  let n = 0;
+  for (const row of rows) {
+    if (AUDIO.has(row.id) || !row.blob) continue;
+    try {
+      const buf = await decodeAudioFile(row.blob);
+      registerAudio(row.id, row.name, buf, row.blob);
+      n++;
+    } catch (e) { /* ملف تالف */ }
+  }
+  return n;
+}
+
+async function idbForget(id) {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').delete(id);
+  } catch (e) { /* تجاهل */ }
+}
+
 /* ---------- التشغيل داخل المحرر ---------- */
 const audioVoices = new Map();
 
@@ -5458,6 +5518,7 @@ function bind() {
       const buf = await decodeAudioFile(f);
       const id = uid();
       registerAudio(id, f.name, buf, f);
+      idbSave(id, f.name, f);
       addLayer('audio', { p: { src: id, in: 0, dur: Math.min(buf.duration, S.proj.duration), offset: 0, volume: 1, mute: '0' }, name: 'صوت · ' + f.name.slice(0, 18) });
     } catch (err) {
       openModal('<h3>الملف مش مقروء</h3><p class="sub">جرّب mp3 أو wav أو m4a.</p><button class="mbtn primary" data-close>تمام</button>');
@@ -5755,6 +5816,12 @@ function boot() {
   setT(0, true);
   requestAnimationFrame(loop);
   if (!saved) setTimeout(() => { play(); }, 500);
+  /* رجّع ملفات الصوت المحفوظة من غير ما تلمس localStorage */
+  if (typeof idbRestore === 'function') {
+    idbRestore().then(n => {
+      if (n > 0) { renderAll(); toast('ات رجّع ' + n + ' ملف صوت'); }
+    }).catch(() => {});
+  }
 }
 
 document.addEventListener('DOMContentLoaded', boot);
@@ -5762,4 +5829,4 @@ document.addEventListener('DOMContentLoaded', boot);
 </script>
 
 </body>
-  </html>
+</html>
