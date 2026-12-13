@@ -1,8 +1,9 @@
 /* حرّك — عامل خدمة للأوفلاين
    الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
    الملفات التانية: الكاش الأول. */
-const CACHE = 'harrek-v5';
-const CORE = ['./index.html', './mp4-muxer.v1.min.js'];
+const CACHE = 'harrek-v6';
+const CORE = ['./index.html', './mp4-muxer.v1.min.js', './bg-eg.js', './kufi.js',
+  './manifest.webmanifest', './bg-street-night.svg', './bg-room.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
