@@ -395,7 +395,8 @@ video.prev{width:100%; border-radius:12px; background:#000; margin-bottom:10px}
   <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="fileImg" accept="image/*" hidden />
+<input type="file" id="fileBgImg" accept="image/*" hidden />
+  <input type="file" id="fileImg" accept="image/*" hidden />
 <input type="file" id="fileAud" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden />
 <input type="file" id="fileProj" accept="application/json,.json" hidden />
 
@@ -2175,7 +2176,7 @@ TYPES.bg = {
   label: 'خلفية',
   props: T_PROPS.concat([
     { key: 'kind', label: 'المشهد', kind: 'select', options: [
-      ['night', 'مدينة بالليل'], ['sunset', 'غروب'], ['day', 'نهار'], ['space', 'فضاء'], ['neon', 'نيون'], ['room', 'أوضة'], ['street', 'شارع مصري'], ['cafe', 'قهوة'], ['home', 'بيت من جوه'], ['school', 'ساحة مدرسة'], ['office', 'مكتب'], ['market', 'سوق'], ['nile', 'النيل'], ['desert', 'صحرا'], ['bedroom', 'أوضة نوم'], ['metro', 'محطة مترو']
+      ['night', 'مدينة بالليل'], ['sunset', 'غروب'], ['day', 'نهار'], ['space', 'فضاء'], ['neon', 'نيون'], ['room', 'أوضة'], ['street', 'شارع مصري'], ['cafe', 'قهوة'], ['home', 'بيت من جوه'], ['school', 'ساحة مدرسة'], ['office', 'مكتب'], ['market', 'سوق'], ['nile', 'النيل'], ['desert', 'صحرا'], ['bedroom', 'أوضة نوم'], ['metro', 'محطة مترو'], ['paint_street', 'شارع ليلي (رسم)'], ['paint_room', 'أوضة بضوء (رسم)'], ['photo', 'صورة من جهازك']
     ] },
     { key: 'par', label: 'عمق الحركة', kind: 'num', min: 0, max: 2, step: 0.01 }
   ]),
@@ -2188,12 +2189,50 @@ TYPES.bg = {
     const off = (P.x - W / 2) * (P.par === undefined ? 1 : P.par);
     ctx.save();
     ctx.translate(off * 0.5, 0);
+    if (P.kind === 'photo' || P.kind === 'paint_street' || P.kind === 'paint_room') {
+      const src = P.kind === 'photo' ? P.src : (P.kind === 'paint_street' ? 'bg-street-night.svg' : 'bg-room.svg');
+      const img = src ? (BG_BITMAP['r:' + src] || rasterBg(src)) : null;
+      if (img) {
+        const ir = (img.width || 1080) / (img.height || 1920);
+        const sr = W / H;
+        let dw = W, dh = H;
+        if (ir > sr) { dw = H * ir; } else { dh = W / ir; }
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      } else {
+        const g = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
+        g.addColorStop(0, '#1a2038'); g.addColorStop(1, '#0b0f1c');
+        ctx.fillStyle = g; ctx.fillRect(-W / 2 - 80, -H / 2, W + 160, H);
+        ctx.fillStyle = '#8d99b4'; ctx.font = '600 42px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(P.kind === 'photo' ? 'صورة الخلفية بتتحمّل…' : 'الخلفية بتتحمّل…', 0, 0);
+      }
+      ctx.restore();
+      return;
+    }
     const f = BG[P.kind] || BG.night;
     f(ctx, W, H, off);
     ctx.restore();
   }
 };
 
+const BG_BITMAP = {};
+function rasterBg(src) {
+  const im = IMG_CACHE[src];
+  if (!im || !im.width) return null;
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d');
+  g.drawImage(im, 0, 0, 1080, 1920);
+  BG_BITMAP['r:' + src] = c;
+  return c;
+}
+function loadBgArt() {
+  ['bg-street-night.svg', 'bg-room.svg'].forEach(src => {
+    const im = new Image();
+    im.onload = () => { IMG_CACHE[src] = im; rasterBg(src); if (window.markDirty) window.markDirty(); };
+    im.src = src;
+  });
+}
 const BG = {
   night(ctx, W, H, off) {
     const g = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
@@ -4277,6 +4316,57 @@ function openModal(html) {
 }
 function closeModal() { $('#modalBack').hidden = true; $('#modal').innerHTML = ''; }
 
+/* ---------- صور الخلفيات: تصغير + تخزين في IndexedDB ---------- */
+const IMG_URL = {};
+let _idbImg = null;
+function idbImgOpen() {
+  return new Promise((res, rej) => {
+    if (_idbImg) return res(_idbImg);
+    const rq = indexedDB.open('harrek-img', 1);
+    rq.onupgradeneeded = () => { rq.result.createObjectStore('imgs', { keyPath: 'id' }); };
+    rq.onsuccess = () => { _idbImg = rq.result; res(_idbImg); };
+    rq.onerror = () => rej(rq.error);
+  });
+}
+function idbImgSave(id, name, blob) {
+  return idbImgOpen().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('imgs', 'readwrite');
+    tx.objectStore('imgs').put({ id: id, name: name, blob: blob, at: Date.now() });
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  }));
+}
+function idbImgAll() {
+  return idbImgOpen().then(db => new Promise((res, rej) => {
+    const out = [];
+    const tx = db.transaction('imgs', 'readonly');
+    const rq = tx.objectStore('imgs').openCursor();
+    rq.onsuccess = e => { const c = e.target.result; if (c) { out.push(c.value); c.continue(); } else res(out); };
+    rq.onerror = () => rej(rq.error);
+  }));
+}
+async function idbImgRestore() {
+  let rows = [];
+  try { rows = await idbImgAll(); } catch (e) { return 0; }
+  let n = 0;
+  rows.forEach(r => {
+    try {
+      const url = URL.createObjectURL(r.blob);
+      IMG_URL['idbimg:' + r.id] = url;
+      loadImage(url);
+      n++;
+    } catch (e) { /* تجاهل */ }
+  });
+  return n;
+}
+async function shrinkImage(file, maxW, maxH) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxW / bmp.width, maxH / bmp.height);
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  return await new Promise(res => c.toBlob(b => res({ blob: b, w: w, h: h }), 'image/jpeg', 0.86));
+}
+
 function showSfx() {
   registerAllSfx();
   openModal('<h3>مكتبة مؤثرات</h3><p class="sub">أصوات قصيرة جاهزة، بتتحط كطبقة صوت عادية تقدر تشيلها أو تحركها أو تغيّر مستواها. بتتحط عند المكان اللي واقف عليه المؤشر.</p><div class="tpl">' +
@@ -4457,7 +4547,10 @@ function bind() {
     if (t === 'prop') {
       pickKind('prop', 'عنصر جديد', TYPES.prop.props.find(p => p.key === 'kind').options, k => addLayer('prop', { p: { kind: k }, name: kindName(k) }));
     } else if (t === 'bg') {
-      pickKind('bg', 'خلفية جديدة', TYPES.bg.props.find(p => p.key === 'kind').options, k => addLayer('bg', { p: { kind: k }, name: kindName(k) }));
+      pickKind('bg', 'خلفية جديدة', TYPES.bg.props.find(p => p.key === 'kind').options, k => {
+        if (k === 'photo') { $('#fileBgImg').click(); return; }
+        addLayer('bg', { p: { kind: k }, name: kindName(k) });
+      });
     } else if (t === 'image') {
       $('#fileImg').click();
     } else if (t === 'audio') {
@@ -4470,6 +4563,26 @@ function bind() {
       addLayer(t, {});
     }
   });
+
+  $('#fileBgImg').onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    toast('بيتظبط الصورة…');
+    try {
+      const r = await shrinkImage(f, 1080, 1920);
+      const id = uid();
+      try { await idbImgSave(id, f.name || 'صورة', r.blob); } catch (err) { /* التخزين مش متاح */ }
+      const url = URL.createObjectURL(r.blob);
+      IMG_URL['idbimg:' + id] = url;
+      loadImage(url);
+      await new Promise(res => setTimeout(res, 60));
+      addLayer('bg', { p: { kind: 'photo', src: 'idbimg:' + id }, name: 'صورة · ' + String(f.name || '').slice(0, 14) });
+      toast('الخلفية اتحطت (' + r.w + '×' + r.h + ')');
+    } catch (err) {
+      toast('الصورة مش مقروءة');
+    }
+  };
 
   $('#fileImg').onchange = e => {
     const f = e.target.files && e.target.files[0];
@@ -4804,6 +4917,7 @@ function boot() {
   S.sel = null;
   $('#scrub').max = S.proj.duration;
   registerAllSfx();
+  loadBgArt();
   bind();
   resize();
   snapshot();
@@ -4812,6 +4926,9 @@ function boot() {
   requestAnimationFrame(loop);
   if (!saved) setTimeout(() => { play(); }, 500);
   /* رجّع ملفات الصوت المحفوظة من غير ما تلمس localStorage */
+  if (typeof idbImgRestore === 'function') {
+    idbImgRestore().then(n => { if (n > 0) { S.dirty = true; renderAll(); } }).catch(() => {});
+  }
   if (typeof idbRestore === 'function') {
     idbRestore().then(n => {
       if (n > 0) { renderAll(); toast('ات رجّع ' + n + ' ملف صوت'); }
