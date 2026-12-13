@@ -1,0 +1,27 @@
+{
+  "name": "حرّك — استوديو أنيميشن",
+  "short_name": "حرّك",
+  "description": "استوديو أنيميشن عربي يشتغل من متصفح الموبايل: شخصيات متحركة، خلفيات، تايم لاين بمفاتيح، وتصدير فيديو من المتصفح.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b12",
+  "theme_color": "#0c0f1a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YzVjZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmQzZWUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGIwZjFhIi8+CiAgPHJlY3QgeD0iMjYiIHk9IjI2IiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjQ2MCIgcng9IjEwNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yMDUgMTY4djE3NmwxNDgtODh6IiBmaWxsPSIjMGIwZjFhIi8+CiAgPHBhdGggZD0iTTEyMCAxNTBjLTM0IDQ0LTM0IDE2OCAwIDIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjFhIiBzdHJva2Utd2lkdGg9IjI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPgogIDxjaXJjbGUgY3g9IjM5MiIgY3k9IjE1MCIgcj0iMjYiIGZpbGw9IiMwYjBmMWEiIG9wYWNpdHk9Ii41NSIvPgo8L3N2Zz4K",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YzVjZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmQzZWUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjMGIwZjFhIi8+CiAgPHJlY3QgeD0iMjYiIHk9IjI2IiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjQ2MCIgcng9IjEwNCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yMDUgMTY4djE3NmwxNDgtODh6IiBmaWxsPSIjMGIwZjFhIi8+CiAgPHBhdGggZD0iTTEyMCAxNTBjLTM0IDQ0LTM0IDE2OCAwIDIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIwZjFhIiBzdHJva2Utd2lkdGg9IjI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPgogIDxjaXJjbGUgY3g9IjM5MiIgY3k9IjE1MCIgcj0iMjYiIGZpbGw9IiMwYjBmMWEiIG9wYWNpdHk9Ii41NSIvPgo8L3N2Zz4K",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
