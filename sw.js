@@ -1,6 +1,8 @@
-/* حرّك — عامل خدمة للأوفلاين: بيخزّن الصفحة وملف تجميع الفيديو، ويشتغل من الكاش لو النت قطع */
-const CACHE = 'harrek-v4';
-const CORE = ['./', './index.html'];
+/* حرّك — عامل خدمة للأوفلاين
+   الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
+   الملفات التانية: الكاش الأول. */
+const CACHE = 'harrek-v5';
+const CORE = ['./index.html', './mp4-muxer.v1.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -8,7 +10,6 @@ self.addEventListener('install', e => {
     for (const u of CORE) {
       try { await c.add(new Request(u, { cache: 'reload' })); } catch (err) { /* تجاهل */ }
     }
-    try { await c.add(new Request('./mp4-muxer.v1.min.js', { cache: 'reload' })); } catch (err) { /* تجاهل */ }
     await self.skipWaiting();
   })());
 });
@@ -21,25 +22,44 @@ self.addEventListener('activate', e => {
   })());
 });
 
+function isDoc(req, url) {
+  if (req.mode === 'navigate') return true;
+  if (/\.html?$/i.test(url.pathname)) return true;
+  return /\/$/.test(url.pathname);
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+
+  if (isDoc(req, url)) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) {
+          const c = await caches.open(CACHE);
+          c.put('./index.html', res.clone());
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match('./index.html', { ignoreSearch: true });
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
   e.respondWith((async () => {
     const hit = await caches.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    try {
-      const res = await fetch(req);
-      if (res && res.ok && res.type === 'basic') {
-        const c = await caches.open(CACHE);
-        c.put(req, res.clone());
-      }
-      return res;
-    } catch (err) {
-      const shell = await caches.match('./index.html', { ignoreSearch: true });
-      if (shell) return shell;
-      throw err;
+    const res = await fetch(req);
+    if (res && res.ok && res.type === 'basic') {
+      const c = await caches.open(CACHE);
+      c.put(req, res.clone());
     }
+    return res;
   })());
 });
