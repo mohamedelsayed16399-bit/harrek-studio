@@ -352,6 +352,7 @@ video.prev{width:100%; border-radius:12px; background:#000; margin-bottom:10px}
     <button class="add-btn" data-add="audio"><span class="plus">+</span>صوت</button>
     <button class="add-btn" data-add="prop"><span class="plus">+</span>عنصر</button>
     <button class="add-btn" data-add="bg"><span class="plus">+</span>خلفية</button>
+    <button class="add-btn" data-add="sfx"><span class="plus">+</span>مؤثر</button>
     <button class="add-btn" data-add="text"><span class="plus">+</span>نص</button>
     <button class="add-btn" data-add="image"><span class="plus">+</span>صورة</button>
     <button class="add-btn" data-add="shape"><span class="plus">+</span>شكل</button>
@@ -3311,6 +3312,78 @@ function audioDurationOf(L) {
   return rec ? rec.dur : 0;
 }
 
+/* ---------- مكتبة مؤثرات مولّدة بالكود (صفر ملفات = صفر كيلوبايت) ---------- */
+const SFX_DEFS = [
+  { id: 'tap', name: 'نقرة انتقال', desc: 'نقرة ناعمة للقطع بين مشهدين', dur: 0.30 },
+  { id: 'wind', name: 'همسة رياح', desc: 'هوا خفيف ورا الحكاية', dur: 1.20 },
+  { id: 'drum', name: 'طبل خفيف', desc: 'ضربة طبل منخفضة', dur: 0.70 },
+  { id: 'bell', name: 'جرس', desc: 'جرس صغير لتأكيد لحظة', dur: 1.40 },
+  { id: 'paper', name: 'ورق بيقلب', desc: 'ورق أرشيف بيتقلب', dur: 0.60 },
+  { id: 'step', name: 'خطوة', desc: 'خطوة واحدة على أرض صلبة', dur: 0.35 }
+];
+
+let _sfxOffline = null;
+function sfxOffline() {
+  if (!_sfxOffline) {
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    _sfxOffline = new O(1, 44100, 44100);
+  }
+  return _sfxOffline;
+}
+
+function sfxBuffer(kind) {
+  const def = SFX_DEFS.find(d => d.id === kind);
+  const sr = 44100;
+  const len = Math.max(1, Math.round((def ? def.dur : 0.5) * sr));
+  const buf = sfxOffline().createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  let seed = 1337;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
+  let lp = 0, prev = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr, x = t / (len / sr);
+    let v = 0;
+    if (kind === 'tap') {
+      v = Math.sin(2 * Math.PI * 1180 * t) * Math.exp(-t * 42) * 0.55 + rnd() * Math.exp(-t * 240) * 0.22;
+    } else if (kind === 'wind') {
+      const n = rnd();
+      lp += (n - lp) * 0.045;
+      const hpv = lp - prev; prev = lp;
+      const swell = Math.pow(Math.sin(Math.PI * Math.min(1, x)), 1.6);
+      v = (lp * 1.7 + hpv * 0.9) * swell * 0.55;
+    } else if (kind === 'drum') {
+      const f = 92 - 46 * Math.min(1, x * 2.2);
+      v = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 9.5) * 0.9 + rnd() * Math.exp(-t * 150) * 0.16;
+    } else if (kind === 'bell') {
+      v = (Math.sin(2 * Math.PI * 880 * t) * 0.5 + Math.sin(2 * Math.PI * 1320 * t) * 0.26 + Math.sin(2 * Math.PI * 2640 * t) * 0.1) * Math.exp(-t * 3.1) * 0.55;
+    } else if (kind === 'paper') {
+      const seg = Math.floor(t * 26);
+      seed = 1337 + seg * 7919;
+      const pick = Math.abs(rnd());
+      const amp = pick > 0.45 ? 1 : 0.16;
+      const e = Math.exp(-((t * 26) % 1) * 5.5) * Math.exp(-t * 1.1);
+      v = rnd() * amp * e * 0.5;
+    } else {
+      v = Math.sin(2 * Math.PI * (150 - 70 * x) * t) * Math.exp(-t * 26) * 0.6 + rnd() * Math.exp(-t * 95) * 0.28;
+    }
+    d[i] = Math.max(-1, Math.min(1, v * 0.92));
+  }
+  const fade = Math.min(len, Math.round(sr * 0.015));
+  for (let i = 0; i < fade; i++) d[len - 1 - i] *= i / fade;
+  return buf;
+}
+
+function registerSfx(kind) {
+  const id = 'sfx:' + kind;
+  if (AUDIO.has(id)) return AUDIO.get(id);
+  const def = SFX_DEFS.find(d => d.id === kind);
+  try {
+    return registerAudio(id, 'مؤثر · ' + (def ? def.name : kind), sfxBuffer(kind), null);
+  } catch (e) { return null; }
+}
+function registerAllSfx() { SFX_DEFS.forEach(d => registerSfx(d.id)); }
+function isSfx(id) { return typeof id === 'string' && id.indexOf('sfx:') === 0; }
+
 </script>
 <script>
 /* ==== mp4-muxer.js ==== */
@@ -4214,6 +4287,26 @@ function openModal(html) {
 }
 function closeModal() { $('#modalBack').hidden = true; $('#modal').innerHTML = ''; }
 
+function showSfx() {
+  registerAllSfx();
+  openModal('<h3>مكتبة مؤثرات</h3><p class="sub">أصوات قصيرة جاهزة، بتتحط كطبقة صوت عادية تقدر تشيلها أو تحركها أو تغيّر مستواها. بتتحط عند المكان اللي واقف عليه المؤشر.</p><div class="tpl">' +
+    SFX_DEFS.map(s => '<button data-sfx="' + s.id + '"><b>' + s.name + '</b><span>' + s.desc + '</span></button>').join('') +
+    '</div><button class="mbtn ghost" data-close>إغلاق</button>');
+  $('#modal').querySelectorAll('[data-sfx]').forEach(btn => btn.onclick = () => {
+    addSfxLayer(btn.dataset.sfx);
+    closeModal();
+  });
+}
+
+function addSfxLayer(kind) {
+  const rec = registerSfx(kind);
+  if (!rec) { toast('المؤثر مش جاهز على الجهاز ده'); return; }
+  const def = SFX_DEFS.find(d => d.id === kind) || { name: kind };
+  const at = Math.round(S.t * 10) / 10;
+  addLayer('audio', { p: { src: 'sfx:' + kind, in: at, dur: Math.round(rec.dur * 10) / 10, offset: 0, volume: 1, mute: '0' }, name: 'مؤثر · ' + def.name });
+  toast('المؤثر اتحط عند ' + at.toFixed(1) + ' ث');
+}
+
 function showTemplates() {
   openModal('<h3>قوالب جاهزة</h3><p class="sub">افتح قالب وهتلاقي الحركة كلها مفاتيح تقدر تعدّلها — ولو فيه صوت مرفوع، المشهد بيمتد على قد الصوت لوحده.</p><div class="tpl">' +
     TEMPLATES.map(t => '<button data-tpl="' + t.key + '"><b>' + t.name + '</b><span>' + t.desc + '</span></button>').join('') +
@@ -4379,6 +4472,8 @@ function bind() {
       $('#fileImg').click();
     } else if (t === 'audio') {
       $('#fileAud').click();
+    } else if (t === 'sfx') {
+      showSfx();
     } else if (t === 'shape') {
       pickKind('shape', 'شكل جديد', TYPES.shape.props.find(p => p.key === 'kind').options, k => addLayer('shape', { p: { kind: k }, name: kindName(k) }));
     } else {
@@ -4718,6 +4813,7 @@ function boot() {
   S.proj.layers.forEach(L => { if (L.type === 'image' && L.p.src) loadImage(L.p.src); });
   S.sel = null;
   $('#scrub').max = S.proj.duration;
+  registerAllSfx();
   bind();
   resize();
   snapshot();
