@@ -1,7 +1,7 @@
 /* حرّك — عامل خدمة للأوفلاين
    الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
    الملفات التانية: الكاش الأول. */
-const CACHE = 'harrek-v21';
+const CACHE = 'harrek-v22';
 const CORE = ['./index.html', './app.css', './app-core.js', './app-scene.js', './app-anim.js', './app-export.js', './app-ui.js', './mp4-muxer.v1.min.js', './bg-eg.js', './music.js', './episode.js', './kufi.js',
   './manifest.webmanifest', './bg-street-night.svg', './bg-room.svg'];
 
@@ -9,7 +9,11 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     for (const u of CORE) {
-      try { await c.add(new Request(u, { cache: 'reload' })); } catch (err) { /* تجاهل */ }
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        /* منخزّنش رد فاضي — كان بيخلّي الموقع يفتح على ملفات ٠ بايت */
+        if (res && res.status === 200 && res.headers.get('content-length') !== '0') await c.put(u, res);
+      } catch (err) { /* تجاهل */ }
     }
     await self.skipWaiting();
   })());
@@ -46,7 +50,7 @@ self.addEventListener('fetch', e => {
         return res;
       } catch (err) {
         const hit = await caches.match('./index.html', { ignoreSearch: true });
-        if (hit) return hit;
+        if (hit && hit.headers.get('content-length') !== '0') return hit;
         throw err;
       }
     })());
@@ -55,7 +59,8 @@ self.addEventListener('fetch', e => {
 
   e.respondWith((async () => {
     const hit = await caches.match(req, { ignoreSearch: true });
-    if (hit) return hit;
+    /* الرد الفاضي مش نسخة صالحة — بنروح للشبكة بدل ما نسلّم ملف فاضي */
+    if (hit && hit.headers.get('content-length') !== '0') return hit;
     const res = await fetch(req);
     if (res && res.ok && res.type === 'basic') {
       const c = await caches.open(CACHE);
