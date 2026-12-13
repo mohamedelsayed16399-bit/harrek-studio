@@ -889,18 +889,25 @@ TYPES.char = {
       poly(ctx, [elbow, wrist], armW * 0.94, skinCol);
       handShape(ctx, wrist.x, wrist.y, -B, u, skinCol, sgn);
       if (sleeveCol) {
+        const nx = d1.y, ny = -d1.x;
+        const P = (a2, b2) => ({ x: sh.x + d1.x * a2 + nx * b2, y: sh.y + d1.y * a2 + ny * b2 });
+        const w0 = armW * 0.70, w1 = armW * 0.58, L = 8.6 * u, b0 = -1.0 * u;
         circle(ctx, sh.x, sh.y, armW * 0.56, sleeveCol);
-        const p0 = { x: sh.x - d1.x * 0.3 * u, y: sh.y - d1.y * 0.3 * u };
-        const p1 = { x: sh.x + d1.x * 8.4 * u, y: sh.y + d1.y * 8.4 * u };
-        poly(ctx, [p0, p1], armW * 1.1, sleeveCol);
-        poly(ctx, [{ x: sh.x + d1.x * 7.6 * u, y: sh.y + d1.y * 7.6 * u }, p1], armW * 0.94, sleeveCol);
-        const cu = { x: p1.x + d1.x * 0.6 * u, y: p1.y + d1.y * 0.6 * u };
-        ctx.strokeStyle = shade(sleeveCol, -0.1);
-        ctx.lineWidth = 1.0 * u;
+        ctx.fillStyle = sleeveCol;
         ctx.beginPath();
-        ctx.moveTo(cu.x + Math.cos(A) * armW * 0.56, cu.y - Math.sin(A) * armW * 0.56);
-        ctx.lineTo(cu.x - Math.cos(A) * armW * 0.56, cu.y + Math.sin(A) * armW * 0.56);
-        ctx.stroke();
+        const B1 = P(b0 - w0 * 0.3, -w0 * 0.55), A1 = P(b0, -w0), C1 = P(b0 + w0 * 0.7, -w0 * 0.97);
+        const A2 = P(L, -w1), A3 = P(L + w1 * 0.85, 0), A4 = P(L, w1);
+        const C2 = P(b0 + w0 * 0.7, w0 * 0.97), A5 = P(b0, w0), B2 = P(b0 - w0 * 0.3, w0 * 0.55);
+        const A6 = P(b0 - w0 * 0.6, 0);
+        ctx.moveTo(B1.x, B1.y);
+        ctx.quadraticCurveTo(A1.x, A1.y, C1.x, C1.y);
+        ctx.lineTo(A2.x, A2.y);
+        ctx.quadraticCurveTo(A3.x, A3.y, A4.x, A4.y);
+        ctx.lineTo(C2.x, C2.y);
+        ctx.quadraticCurveTo(A5.x, A5.y, B2.x, B2.y);
+        ctx.quadraticCurveTo(A6.x, A6.y, B1.x, B1.y);
+        ctx.closePath();
+        ctx.fill();
       }
     };
 
@@ -973,14 +980,18 @@ TYPES.char = {
     ctx.closePath();
     ctx.fill();
 
-    /* ظل جانبي خفيف على القميص */
+    /* ظل خفيف تحت الياقة وتحت حافة القميص */
     ctx.fillStyle = shade(shirt, -0.055);
     ctx.beginPath();
-    ctx.moveTo(hipW * 1.04, 1.6 * u);
-    ctx.bezierCurveTo(hipW * 0.99, ty * 0.55, shW * 0.99, ty * 0.74, shW, ty + 3.4 * u);
-    ctx.quadraticCurveTo(shW * 0.82, ty + 3.0 * u, shW * 0.66, ty + 2.6 * u);
-    ctx.bezierCurveTo(shW * 0.62, ty * 0.7, hipW * 0.7, ty * 0.5, hipW * 0.74, 1.6 * u);
-    ctx.quadraticCurveTo(hipW * 0.9, 3.2 * u, hipW * 1.04, 1.6 * u);
+    ctx.moveTo(-neckW * 1.06, ty - 0.2 * u);
+    ctx.quadraticCurveTo(0, ty + 3.0 * u, neckW * 1.06, ty - 0.2 * u);
+    ctx.quadraticCurveTo(0, ty + 4.4 * u, -neckW * 1.06, ty - 0.2 * u);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-hipW * 1.03, 2.2 * u);
+    ctx.quadraticCurveTo(0, 6.0 * u, hipW * 1.03, 2.2 * u);
+    ctx.quadraticCurveTo(0, 7.6 * u, -hipW * 1.03, 2.2 * u);
     ctx.closePath();
     ctx.fill();
 
@@ -3080,9 +3091,6 @@ function boot() {
   setT(0, true);
   requestAnimationFrame(loop);
   if (!saved) setTimeout(() => { play(); }, 500);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
 }
 
 document.addEventListener('DOMContentLoaded', boot);
@@ -3090,4 +3098,4 @@ document.addEventListener('DOMContentLoaded', boot);
 </script>
 
 </body>
-</html>
+          </html>
