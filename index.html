@@ -891,14 +891,14 @@ TYPES.char = {
       if (sleeveCol) {
         const nx = d1.y, ny = -d1.x;
         const P = (a2, b2) => ({ x: sh.x + d1.x * a2 + nx * b2, y: sh.y + d1.y * a2 + ny * b2 });
-        const w0 = armW * 0.70, w1 = armW * 0.58, L = 8.6 * u, b0 = -1.0 * u;
+        const w0 = armW * 0.66, w1 = armW * 0.58, L = 8.6 * u, b0 = -0.3 * u;
         circle(ctx, sh.x, sh.y, armW * 0.56, sleeveCol);
         ctx.fillStyle = sleeveCol;
         ctx.beginPath();
-        const B1 = P(b0 - w0 * 0.3, -w0 * 0.55), A1 = P(b0, -w0), C1 = P(b0 + w0 * 0.7, -w0 * 0.97);
+        const B1 = P(b0 - w0 * 0.2, -w0 * 0.62), A1 = P(b0 + w0 * 0.15, -w0 * 0.99), C1 = P(b0 + w0 * 0.7, -w0 * 0.97);
         const A2 = P(L, -w1), A3 = P(L + w1 * 0.85, 0), A4 = P(L, w1);
-        const C2 = P(b0 + w0 * 0.7, w0 * 0.97), A5 = P(b0, w0), B2 = P(b0 - w0 * 0.3, w0 * 0.55);
-        const A6 = P(b0 - w0 * 0.6, 0);
+        const C2 = P(b0 + w0 * 0.7, w0 * 0.97), A5 = P(b0 + w0 * 0.15, w0 * 0.99), B2 = P(b0 - w0 * 0.2, w0 * 0.62);
+        const A6 = P(b0 - w0 * 0.28, 0);
         ctx.moveTo(B1.x, B1.y);
         ctx.quadraticCurveTo(A1.x, A1.y, C1.x, C1.y);
         ctx.lineTo(A2.x, A2.y);
