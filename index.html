@@ -708,27 +708,35 @@ function limb(ctx, a, b, bend, w, color) {
   return mid;
 }
 
-/* كفّ: 4 صوابع + إبهام */
-function handShape(ctx, x, y, ang, u, skin) {
+/* كفّ: راحة + 4 صوابع بمفاصل + إبهام */
+function handShape(ctx, x, y, ang, u, skin, mir) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(ang);
-  circle(ctx, 0, 0, 2.9 * u, skin);
+  if (mir) ctx.scale(mir, 1);
+  ctx.fillStyle = skin;
+  rr(ctx, -3.7 * u, -1.4 * u, 7.4 * u, 6.4 * u, 2.5 * u);
+  ctx.fill();
   ctx.strokeStyle = skin;
   ctx.lineCap = 'round';
-  ctx.lineWidth = 1.75 * u;
+  ctx.lineJoin = 'round';
+  const fx = [-2.5, -0.85, 0.85, 2.5];
+  const fl = [8.3, 9.5, 9.1, 7.7];
   for (let i = 0; i < 4; i++) {
-    const fx = (-1.9 + i * 1.28) * u;
-    const len = (4.6 - Math.abs(i - 1.4) * 0.4) * u;
+    const bx = fx[i] * u, by = 4.0 * u;
+    const mx = (fx[i] * 1.06 + 0.3) * u, my = (by + fl[i] * u) * 0.52;
+    const tx = fx[i] * 1.14 * u, ty = fl[i] * u;
+    ctx.lineWidth = 1.8 * u;
     ctx.beginPath();
-    ctx.moveTo(fx, 1.6 * u);
-    ctx.lineTo(fx * 1.15, 1.6 * u + len);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(mx, my);
+    ctx.lineTo(tx, ty);
     ctx.stroke();
   }
-  ctx.lineWidth = 2.1 * u;
+  ctx.lineWidth = 2.2 * u;
   ctx.beginPath();
-  ctx.moveTo(-2.6 * u, -0.6 * u);
-  ctx.lineTo(-4.6 * u, 1.6 * u);
+  ctx.moveTo(-3.1 * u, 0.8 * u);
+  ctx.quadraticCurveTo(-5.4 * u, 2.2 * u, -5.8 * u, 4.8 * u);
   ctx.stroke();
   ctx.restore();
 }
@@ -879,12 +887,13 @@ TYPES.char = {
       const wrist = { x: elbow.x + d2.x * armLo, y: elbow.y + d2.y * armLo };
       poly(ctx, [sh, elbow], armW, skinCol);
       poly(ctx, [elbow, wrist], armW * 0.94, skinCol);
-      handShape(ctx, wrist.x, wrist.y, B - Math.PI / 2 + Math.PI, u, skinCol);
+      handShape(ctx, wrist.x, wrist.y, -B, u, skinCol, sgn);
       if (sleeveCol) {
-        circle(ctx, sh.x, sh.y, armW * 0.66, sleeveCol);
-        const p0 = { x: sh.x - d1.x * 0.7 * u, y: sh.y - d1.y * 0.7 * u };
-        const p1 = { x: sh.x + d1.x * 5.4 * u, y: sh.y + d1.y * 5.4 * u };
-        poly(ctx, [p0, p1], armW * 1.18, sleeveCol);
+        circle(ctx, sh.x, sh.y, armW * 0.56, sleeveCol);
+        const p0 = { x: sh.x - d1.x * 0.3 * u, y: sh.y - d1.y * 0.3 * u };
+        const p1 = { x: sh.x + d1.x * 8.4 * u, y: sh.y + d1.y * 8.4 * u };
+        poly(ctx, [p0, p1], armW * 1.1, sleeveCol);
+        poly(ctx, [{ x: sh.x + d1.x * 7.6 * u, y: sh.y + d1.y * 7.6 * u }, p1], armW * 0.94, sleeveCol);
         const cu = { x: p1.x + d1.x * 0.6 * u, y: p1.y + d1.y * 0.6 * u };
         ctx.strokeStyle = shade(sleeveCol, -0.1);
         ctx.lineWidth = 1.0 * u;
