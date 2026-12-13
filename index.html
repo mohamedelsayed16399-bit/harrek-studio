@@ -677,6 +677,13 @@ function drawProject(ctx, proj, t) {
     ctx.drawImage(c1, 0, 0);
     const hh = Math.max(1, proj.h * p);
     ctx.drawImage(c2, 0, proj.h - hh, proj.w, hh, 0, proj.h - hh, proj.w, hh);
+  } else if (k === 'dip') {
+    ctx.drawImage(c1, 0, 0);
+    ctx.drawImage(c2, 0, 0);
+    ctx.globalAlpha = Math.max(0, Math.min(1, p < 0.5 ? p * 2 : (1 - p) * 2));
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, proj.w, proj.h);
+    ctx.globalAlpha = 1;
   } else {
     ctx.drawImage(c1, 0, 0);
     ctx.globalAlpha = p;
@@ -700,14 +707,17 @@ TYPES.shape = {
     { key: 'w', label: 'العرض', kind: 'num', min: 10, max: 1400, step: 1 },
     { key: 'h', label: 'الارتفاع', kind: 'num', min: 2, max: 1400, step: 1 },
     { key: 'radius', label: 'استدارة الحواف', kind: 'num', min: 0, max: 200, step: 1 },
-    { key: 'color', label: 'اللون', kind: 'color' }
+    { key: 'color', label: 'اللون', kind: 'color' },
+    { key: 'shadow', label: 'ظل', kind: 'num', min: 0, max: 90, step: 1 }
   ]),
   create: (proj) => ({
-    p: { x: proj.w / 2, y: proj.h / 2, scale: 1, rot: 0, opacity: 1, kind: 'rect', w: 300, h: 300, radius: 24, color: '#7c5cff' }
+    p: { x: proj.w / 2, y: proj.h / 2, scale: 1, rot: 0, opacity: 1, kind: 'rect', w: 300, h: 300, radius: 24, color: '#7c5cff', shadow: 0 }
   }),
   bounds: (L, P) => ({ w: P.w || 100, h: P.h || 100 }),
   draw: (ctx, L, P) => {
     ctx.fillStyle = P.color;
+    const sh = P.shadow || 0;
+    if (sh > 0) { ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = sh; ctx.shadowOffsetY = sh * 0.4; }
     const w = P.w, h = P.h;
     if (P.kind === 'circle') { ctx.beginPath(); ctx.arc(0, 0, Math.abs(w) / 2, 0, 7); ctx.fill(); }
     else if (P.kind === 'triangle') {
@@ -716,6 +726,7 @@ TYPES.shape = {
     else if (P.kind === 'heart') { heartPath(ctx, Math.abs(w) / 2); ctx.fill(); }
     else if (P.kind === 'line') { rr(ctx, -w / 2, -h / 2, w, Math.max(4, h), h / 2); ctx.fill(); }
     else { rr(ctx, -w / 2, -h / 2, w, h, P.radius || 0); ctx.fill(); }
+    if (sh > 0) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
   }
 };
 
@@ -727,18 +738,19 @@ TYPES.text = {
     { key: 'size', label: 'حجم الخط', kind: 'num', min: 12, max: 320, step: 1 },
     { key: 'weight', label: 'سماكة الخط', kind: 'select', options: [['400', 'عادي'], ['600', 'متوسط'], ['700', 'عريض'], ['900', 'أعرض']] },
     { key: 'color', label: 'اللون', kind: 'color' },
-    { key: 'stroke', label: 'حدود', kind: 'num', min: 0, max: 24, step: 1 }
+    { key: 'stroke', label: 'حدود', kind: 'num', min: 0, max: 24, step: 1 },
+    { key: 'align', label: 'المحاذاة', kind: 'select', options: [['center', 'وسط'], ['right', 'يمين'], ['left', 'شمال']] }
   ]),
   create: (proj) => ({
     p: {
       x: proj.w / 2, y: proj.h * 0.18, scale: 1, rot: 0, opacity: 1,
-      text: 'اكتب هنا', size: 96, weight: '900', color: '#ffffff', stroke: 0
+      text: 'اكتب هنا', size: 96, weight: '900', color: '#ffffff', stroke: 0, align: 'center'
     }
   }),
   bounds: (L, P) => ({ w: Math.max(120, (String(P.text || '').length || 4) * P.size * 0.55), h: P.size * 1.5 }),
   draw: (ctx, L, P, proj) => {
     ctx.font = `${P.weight || 700} ${P.size}px ${FONT}`;
-    ctx.textAlign = 'center';
+    ctx.textAlign = P.align === 'right' ? 'right' : P.align === 'left' ? 'left' : 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = 'rtl';
     const maxW = ((proj ? proj.w : 1080) * 0.9) / (P.scale || 1);
@@ -770,31 +782,86 @@ TYPES.text = {
 TYPES.image = {
   label: 'صورة',
   props: T_PROPS.concat([
-    { key: 'w', label: 'العرض', kind: 'num', min: 20, max: 2000, step: 1 }
+    { key: 'w', label: 'العرض', kind: 'num', min: 20, max: 2000, step: 1 },
+    { key: 'frame', label: 'إطار ورقي', kind: 'num', min: 0, max: 0.09, step: 0.005 },
+    { key: 'paper', label: 'لون الورق', kind: 'color' },
+    { key: 'sepia', label: 'سيبيا', kind: 'num', min: 0, max: 1, step: 0.05 },
+    { key: 'vignette', label: 'فينييت', kind: 'num', min: 0, max: 1, step: 0.05 },
+    { key: 'dust', label: 'تراب وخدوش', kind: 'num', min: 0, max: 1, step: 0.1 },
+    { key: 'zoom', label: 'زوم داخلي', kind: 'num', min: 1, max: 1.6, step: 0.01 },
+    { key: 'shadow', label: 'ظل', kind: 'num', min: 0, max: 90, step: 1 }
   ]),
   create: (proj, opts) => ({
     p: {
       x: proj.w / 2, y: proj.h / 2, scale: 1, rot: 0, opacity: 1,
-      w: 600, src: (opts && opts.src) || '', ratio: (opts && opts.ratio) || 1
+      w: 600, src: (opts && opts.src) || '', ratio: (opts && opts.ratio) || 1,
+      frame: 0, paper: '#f7f0e0', sepia: 0, vignette: 0, dust: 0, zoom: 1, shadow: 0
     }
   }),
   bounds: (L, P) => ({ w: P.w, h: P.w / (P.ratio || 1) }),
   draw: (ctx, L, P) => {
-    const img = IMG_CACHE[P.src];
+    const img = imgResolve(P.src);
     const w = P.w, h = w / (P.ratio || 1);
+    const fr = P.frame ? Math.max(4, w * P.frame) : 0;
+    const sh = P.shadow || 0;
+    if (sh > 0) { ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = sh; ctx.shadowOffsetY = sh * 0.45; }
+    if (fr > 0) {
+      ctx.fillStyle = P.paper || '#f7f0e0';
+      rr(ctx, -w / 2 - fr, -h / 2 - fr, w + fr * 2, h + fr * 2, Math.max(2, fr * 0.4));
+      ctx.fill();
+    }
+    if (sh > 0) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
     if (!img) {
       ctx.fillStyle = '#2a3450';
       rr(ctx, -w / 2, -h / 2, w, h, 14); ctx.fill();
       ctx.fillStyle = '#8d99b4'; ctx.font = `600 ${Math.max(18, w * 0.06)}px ${FONT}`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('صورة', 0, 0);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+      ctx.fillText('اختَر صورة من الخصائص', 0, 0);
       return;
     }
-    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.save();
+    rr(ctx, -w / 2, -h / 2, w, h, Math.max(1, fr * 0.3));
+    ctx.clip();
+    const z = P.zoom || 1;
+    ctx.drawImage(img, (-w * z) / 2, (-h * z) / 2, w * z, h * z);
+    if (P.sepia > 0) {
+      const sp = Math.min(1, P.sepia);
+      ctx.globalCompositeOperation = 'saturation';
+      ctx.globalAlpha = sp * 0.7; ctx.fillStyle = '#8a6a44'; ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.globalCompositeOperation = 'soft-light';
+      ctx.globalAlpha = sp * 0.55; ctx.fillStyle = '#e8b070'; ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+    if (P.vignette > 0) {
+      const g = ctx.createRadialGradient(0, 0, Math.min(w, h) * 0.22, 0, 0, Math.max(w, h) * 0.62);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,' + (0.8 * Math.min(1, P.vignette)).toFixed(3) + ')');
+      ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h);
+    }
+    if (P.dust > 0) {
+      let seed = 987654321;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      const n = Math.round(110 * Math.min(1, P.dust));
+      for (let i = 0; i < n; i++) {
+        const dx = (rnd() - 0.5) * w, dy = (rnd() - 0.5) * h, r = 0.6 + rnd() * 2.1;
+        const dark = rnd() > 0.62;
+        ctx.fillStyle = dark ? 'rgba(40,28,16,' + (0.10 + rnd() * 0.22).toFixed(2) + ')'
+                             : 'rgba(255,246,225,' + (0.10 + rnd() * 0.34).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(dx, dy, r, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 };
 
 const IMG_CACHE = {};
+function imgResolve(src) {
+  if (!src) return null;
+  if (IMG_CACHE[src]) return IMG_CACHE[src];
+  const u = (typeof IMG_URL !== 'undefined' && IMG_URL[src]) || null;
+  if (u && IMG_CACHE[u]) { IMG_CACHE[src] = IMG_CACHE[u]; return IMG_CACHE[src]; }
+  return null;
+}
 function loadImage(src) {
   if (!src || IMG_CACHE[src]) return;
   const im = new Image();
@@ -3164,11 +3231,123 @@ function tplMap() {
 }
 
 
+
+/* ================= باقة «حكايات من الأرشيف» ================= */
+/* ١. إطار صورة قديمة + كين بيرنز */
+function tplArchivePhoto() {
+  const proj = baseProject('إطار صورة قديمة', '9:16', 8);
+  const W = proj.w, H = proj.h;
+  const back = newLayer('shape', proj, { name: 'أرضية غامقة', p: { kind: 'rect', w: W, h: H, radius: 0, color: '#0d0a12' } });
+  const bg = newLayer('bg', proj, { name: 'لمسة خلفية', p: { kind: 'paint_room', opacity: 0.22 } });
+  const ph = newLayer('image', proj, {
+    name: 'الصورة القديمة',
+    p: { src: '', w: Math.round(W * 0.76), ratio: 1, x: W / 2, y: H * 0.44, rot: -1.6,
+         frame: 0.028, paper: '#f7f0e0', sepia: 0.6, vignette: 0.55, dust: 0.8, zoom: 1, shadow: 32 }
+  });
+  const cap = newLayer('text', proj, { name: 'تعليق الصورة', p: { text: 'اكتب هنا حكاية الصورة…', size: 46, weight: '600', y: H * 0.85, color: '#f2e6cd', align: 'center' } });
+  proj.layers = [back, bg, ph, cap];
+  ph.anim.zoom = [{ t: 0, v: 1, e: 'linear' }, { t: 8, v: 1.08, e: 'linear' }];
+  ph.anim.opacity = [{ t: 0, v: 0, e: 'out' }, { t: 0.7, v: 1, e: 'out' }];
+  ph.anim.rot = [{ t: 0, v: -2.2, e: 'out' }, { t: 8, v: -1.2, e: 'linear' }];
+  cap.anim.opacity = [{ t: 0.9, v: 0, e: 'out' }, { t: 1.7, v: 1, e: 'out' }];
+  return proj;
+}
+
+/* ٢. تايتل كارد */
+function tplArchiveTitle() {
+  const proj = baseProject('تايتل كارد', '9:16', 6);
+  const W = proj.w, H = proj.h;
+  const back = newLayer('shape', proj, { name: 'أرضية غامقة', p: { kind: 'rect', w: W, h: H, radius: 0, color: '#0c0a11' } });
+  const bg = newLayer('bg', proj, { name: 'لمسة خلفية', p: { kind: 'paint_street', opacity: 0.16 } });
+  const ttl = newLayer('text', proj, { name: 'عنوان الحلقة', p: { text: 'حكايات من الأرشيف', size: 92, weight: '900', y: H * 0.36, color: '#f8eed8', align: 'center' } });
+  const rule = newLayer('shape', proj, { name: 'خط ذهبي', p: { kind: 'rect', w: 360, h: 7, radius: 4, y: H * 0.448, color: '#c9a24a', shadow: 14 } });
+  const sub = newLayer('text', proj, { name: 'الحلقة والتاريخ', p: { text: 'الحلقة ١٢ · القاهرة ١٩٤٨', size: 44, weight: '600', y: H * 0.505, color: '#cbbfa6', align: 'center' } });
+  proj.layers = [back, bg, ttl, rule, sub];
+  ttl.anim.opacity = [{ t: 0, v: 0, e: 'out' }, { t: 0.7, v: 1, e: 'out' }];
+  ttl.anim.y = [{ t: 0, v: H * 0.4, e: 'out' }, { t: 0.85, v: H * 0.36, e: 'out' }];
+  rule.anim.scale = [{ t: 0.5, v: 0.15, e: 'out' }, { t: 1.2, v: 1, e: 'out' }];
+  rule.anim.opacity = [{ t: 0.5, v: 0, e: 'out' }, { t: 0.9, v: 1, e: 'out' }];
+  sub.anim.opacity = [{ t: 0.9, v: 0, e: 'out' }, { t: 1.6, v: 1, e: 'out' }];
+  sub.anim.y = [{ t: 0.9, v: H * 0.525, e: 'out' }, { t: 1.7, v: H * 0.505, e: 'out' }];
+  [ttl, rule, sub].forEach(L => {
+    L.anim.opacity = L.anim.opacity.concat([{ t: 5.2, v: 1, e: 'linear' }, { t: 5.9, v: 0, e: 'linear' }]);
+  });
+  return proj;
+}
+
+/* ٣. شريط نص سفلي (RTL) */
+function tplArchiveLower() {
+  const proj = baseProject('شريط نص سفلي', '9:16', 8);
+  const W = proj.w, H = proj.h;
+  const bg = newLayer('bg', proj, { name: 'خلفية', p: { kind: 'paint_room' } });
+  const ch = newLayer('char', proj, { name: 'الراوي', p: { preset: 'elder', x: W * 0.3, y: Math.round(H * 0.9 - H * 0.2), height: Math.round(H * 0.2) } });
+  const txt = 'النهاردة نحكي حكاية من سنة ١٩٤٨';
+  const size = 44;
+  const barW = Math.min(W * 0.9, 72 + txt.length * size * 0.52);
+  const barY = H * 0.86;
+  const barR = W * 0.95;
+  const bar = newLayer('shape', proj, { name: 'الشريط', p: { kind: 'rect', w: barW, h: 148, radius: 24, x: barR - barW / 2, y: barY, color: '#0b0f1a', opacity: 0.8, shadow: 22 } });
+  const line = newLayer('shape', proj, { name: 'خيط ذهبي', p: { kind: 'rect', w: 6, h: 92, radius: 3, x: barR - 22, y: barY, color: '#c9a24a', opacity: 0.95 } });
+  const cap = newLayer('text', proj, { name: 'النص', p: { text: txt, size: size, weight: '700', x: barR - 44, y: barY, color: '#f8f2e2', align: 'right' } });
+  proj.layers = [bg, ch, bar, line, cap];
+  POSES.talk.run(ch, 8);
+  const off = barW + 260;
+  [bar, line].forEach(L => {
+    L.anim.x = [{ t: 0, v: L.p.x + off, e: 'out' }, { t: 0.7, v: L.p.x, e: 'out' },
+                { t: 6.7, v: L.p.x, e: 'in' }, { t: 7.4, v: L.p.x + off, e: 'in' }];
+  });
+  cap.anim.x = [{ t: 0, v: cap.p.x + off, e: 'out' }, { t: 0.7, v: cap.p.x, e: 'out' },
+                { t: 6.7, v: cap.p.x, e: 'in' }, { t: 7.4, v: cap.p.x + off, e: 'in' }];
+  cap.anim.opacity = [{ t: 0.1, v: 0, e: 'out' }, { t: 0.45, v: 1, e: 'out' }];
+  return proj;
+}
+
+/* ٤. خرطوشة تاريخ */
+function tplArchiveDate() {
+  const proj = baseProject('خرطوشة تاريخ', '9:16', 6);
+  const W = proj.w, H = proj.h;
+  const bg = newLayer('bg', proj, { name: 'خلفية', p: { kind: 'paint_street' } });
+  const badge = newLayer('shape', proj, { name: 'الخرطوشة', p: { kind: 'rect', w: 320, h: 112, radius: 56, x: W / 2, y: H * 0.15, color: '#c9a24a', shadow: 24 } });
+  const yr = newLayer('text', proj, { name: 'السنة', p: { text: '١٩٤٨', size: 58, weight: '900', x: W / 2, y: H * 0.15, color: '#221a0c', align: 'center' } });
+  proj.layers = [bg, badge, yr];
+  [badge, yr].forEach(L => {
+    L.anim.opacity = [{ t: 0.3, v: 0, e: 'out' }, { t: 0.9, v: 1, e: 'out' }, { t: 5.2, v: 1, e: 'linear' }, { t: 5.8, v: 0, e: 'linear' }];
+    L.anim.scale = [{ t: 0.3, v: 0.78, e: 'back' }, { t: 0.95, v: 1, e: 'out' }];
+  });
+  return proj;
+}
+
+/* ٥. انتقالات: دخول للأسود + ستارة عمودية (٣ مشاهد) */
+function tplArchiveTransitions() {
+  const proj = baseProject('انتقالات', '9:16', 9);
+  const W = proj.w, H = proj.h;
+  const mk = (name, bgKind, label, tr, tint) => {
+    const back = newLayer('shape', proj, { name: 'أرضية', p: { kind: 'rect', w: W, h: H, radius: 0, color: '#0b0910' } });
+    const bg = newLayer('bg', proj, { name: 'خلفية', p: { kind: bgKind } });
+    const t = newLayer('text', proj, { name: 'عنوان المشهد', p: { text: label, size: 74, weight: '900', y: H * 0.5, color: tint, align: 'center' } });
+    return { id: uid(), name: name, dur: 3, layers: [back, bg, t], tr: tr };
+  };
+  proj.scenes = [
+    mk('مشهد ١', 'paint_street', 'مشهد أول', null, '#ffe9c0'),
+    mk('مشهد ٢', 'paint_room', 'مشهد تاني', { kind: 'dip', dur: 0.5 }, '#ffe9c0'),
+    mk('مشهد ٣', 'paint_street', 'مشهد تالت', { kind: 'wipe', dur: 0.5 }, '#ffe9c0')
+  ];
+  proj.selScene = 0;
+  proj.duration = 9;
+  proj.layers = proj.scenes[0].layers;
+  return proj;
+}
+
 const TEMPLATES = [
   { key: 'demo', name: 'مشهد ترحيب', desc: 'مدينة بالليل + شخصية بتوحّي + سيارة', make: tplDemo },
   { key: 'walk', name: 'مشي في المدينة', desc: 'شخصية ماشية والخلفية بتتحرك', make: tplWalk },
   { key: 'story', name: 'حوار بين شخصيتين', desc: 'أوضة + كلام بيظهر بالترتيب', make: tplStory },
   { key: 'promo', name: 'إعلان سريع', desc: 'نيون + نجمة + نص بيقفش', make: tplPromo },
+  { key: 'aphoto', name: 'إطار صورة قديمة', desc: 'صورة من جهازك في إطار ورقي مائل + سيبيا وفينييت وتراب + زوم بطيء · ٨ ث', make: tplArchivePhoto },
+  { key: 'atitle', name: 'تايتل كارد', desc: 'عنوان الحلقة + خط ذهبي + سطر الحلقة والتاريخ · دخول من تحت وخروج بتلاشي', make: tplArchiveTitle },
+  { key: 'alower', name: 'شريط نص سفلي', desc: 'شريط شبه شفاف بيدخل من اليمين ويخرج لليمين، عرضه على قد النص', make: tplArchiveLower },
+  { key: 'adate', name: 'خرطوشة تاريخ', desc: 'بادج سنة بالأرقام العربية (١٩٤٨) بيكبر ويختفي', make: tplArchiveDate },
+  { key: 'atrans', name: 'انتقالات (٣ مشاهد)', desc: 'دخول للأسود ٠.٥ ث + ستارة عمودية ٠.٥ ث — بيبني ٣ مشاهد', make: tplArchiveTransitions },
   { key: 'history', name: 'حكاية تاريخية', desc: 'خلفية أثرية + راوي + عنوان + كابشن · ١٥ ث', make: tplHistory },
   { key: 'souk', name: 'سوق قديم', desc: 'زحمة عناصر بتتحرك في طبقات', make: tplSouk },
   { key: 'artefact', name: 'لوحة أثرية', desc: 'لوحة بتزوم ببطء + شرح تحتها', make: tplArtefact },
@@ -3927,7 +4106,7 @@ function trScene(i) {
   const cur = s.tr || { kind: 'none', dur: 0.4 };
   const opt = (k, l) => '<button class="mbtn ' + (cur.kind === k ? 'primary' : 'ghost') + '" data-trk="' + k + '">' + l + '</button>';
   openModal('<h3>انتقال لمشهد ' + (i + 1) + '</h3><p class="sub">بيتعمل في أول ثانية من المشهد ده.</p>' +
-    '<div class="trk">' + opt('none', 'قطع') + opt('fade', 'تلاشي') + opt('slide', 'سحب') + opt('wipe', 'ستارة') + '</div>' +
+    '<div class="trk">' + opt('none', 'قطع') + opt('fade', 'تلاشي') + opt('slide', 'سحب') + opt('wipe', 'ستارة') + opt('dip', 'دخول للأسود') + '</div>' +
     '<div class="mrow"><div class="grow">مدة الانتقال<div class="hint" id="trHint">' + (cur.dur || 0.4).toFixed(1) + ' ثانية</div></div>' +
     '<input id="trDur" class="inp" type="range" min="0.2" max="1.5" step="0.1" value="' + (cur.dur || 0.4) + '" style="width:130px;margin:0"></div>' +
     '<button class="mbtn primary" data-close>تم</button>');
@@ -4233,6 +4412,9 @@ function renderInspector() {
       Object.keys(POSES).map(k => '<button class="chip" data-act="pose" data-pose="' + k + '">' + POSES[k].label + '</button>').join('') +
       '</div>';
   }
+  if (L.type === 'image') {
+    html += '<div class="chips"><button class="chip" data-act="pickimg">اختَر صورة من الجهاز</button></div>';
+  }
   if (totalKeys(L) > 0) {
     html += '<div class="chips"><button class="chip danger" data-act="clear">امسح كل الحركة</button></div>';
   }
@@ -4344,17 +4526,21 @@ function idbImgAll() {
     rq.onerror = () => rej(rq.error);
   }));
 }
+function idbImgRegister(id, blob) {
+  const key = 'idbimg:' + id;
+  const url = URL.createObjectURL(blob);
+  IMG_URL[key] = url;
+  const im = new Image();
+  im.onload = () => { IMG_CACHE[key] = im; if (window.markDirty) window.markDirty(); };
+  im.src = url;
+  return key;
+}
 async function idbImgRestore() {
   let rows = [];
   try { rows = await idbImgAll(); } catch (e) { return 0; }
   let n = 0;
   rows.forEach(r => {
-    try {
-      const url = URL.createObjectURL(r.blob);
-      IMG_URL['idbimg:' + r.id] = url;
-      loadImage(url);
-      n++;
-    } catch (e) { /* تجاهل */ }
+    try { idbImgRegister(r.id, r.blob); n++; } catch (e) { /* تجاهل */ }
   });
   return n;
 }
@@ -4398,6 +4584,20 @@ function showTemplates() {
     const keep = aud ? JSON.parse(JSON.stringify(aud)) : null;
     const audDur = aud ? AUDIO.get(aud.p.src).dur : 0;
     const np = t.make();
+    if (np.scenes && np.scenes.length > 1) {
+      /* قالب متعدد المشاهد (زي الانتقالات): بيبني المشاهد كلها من الأول */
+      const kk = Math.max(1, Math.round((np.scenes.reduce((a, s2) => a + (s2.dur || 0), 0)) / 8));
+      S.proj.scenes = np.scenes;
+      S.proj.scenes.forEach(s2 => { s2.id = uid(); (s2.layers || []).forEach(L => { L.id = uid(); }); });
+      S.proj.selScene = 0;
+      syncDur(S.proj);
+      S.proj.layers.forEach(L => { if (L.type === 'image' && L.p.src) loadImage(L.p.src); });
+      S.sel = S.proj.layers.length ? S.proj.layers[S.proj.layers.length - 1].id : null;
+      S.selKey = null;
+      closeModal(); snapshot(); renderAll(); setT(0); play();
+      toast('القالب بنى ' + S.proj.scenes.length + ' مشاهد');
+      return;
+    }
     const tplDur = np.duration || 8;
     const sc = curScene();
     let target = sc.dur;
@@ -4588,18 +4788,29 @@ function bind() {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!f) return;
+    const target = S.pickImgFor ? S.proj.layers.find(L => L.id === S.pickImgFor) : null;
+    S.pickImgFor = null;
     const r = new FileReader();
     r.onload = () => {
       const im = new Image();
-      im.onload = () => {
+      im.onload = async () => {
         const max = 1400;
         const k = Math.min(1, max / Math.max(im.width, im.height));
         const c = document.createElement('canvas');
         c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        const src = c.toDataURL('image/jpeg', 0.86);
-        loadImage(src);
-        addLayer('image', { p: { src: src, ratio: c.width / c.height, w: Math.min(S.proj.w * 0.8, c.width) }, name: 'صورة' });
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+        const id = uid();
+        let src;
+        try { await idbImgSave(id, f.name || 'صورة', blob); src = idbImgRegister(id, blob); }
+        catch (err) { src = c.toDataURL('image/jpeg', 0.86); }
+        if (target) {
+          target.p.src = src; target.p.ratio = c.width / c.height;
+          snapshot(); renderInspector(); renderTimeline(); S.dirty = true; queueSave();
+          toast('الصورة اتحطت في الإطار');
+        } else {
+          addLayer('image', { p: { src: src, ratio: c.width / c.height, w: Math.min(S.proj.w * 0.8, c.width) }, name: 'صورة' });
+        }
       };
       im.src = r.result;
     };
@@ -4753,6 +4964,7 @@ function bind() {
       if (fn) { fn.run(L, S.proj.duration); snapshot(); renderInspector(); renderTimeline(); S.dirty = true; toast('وضع: ' + fn.label); }
     }
     if (a === 'clear') { clearAnim(L); snapshot(); renderInspector(); renderTimeline(); S.dirty = true; toast('الحركة اتمسحت'); }
+    if (a === 'pickimg') { S.pickImgFor = L.id; $('#fileImg').click(); }
     if (a === 'delkey' && S.selKey) {
       removeKey(L, S.selKey.prop, S.selKey.t);
       S.selKey = null;
