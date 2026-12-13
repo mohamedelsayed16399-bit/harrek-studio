@@ -297,6 +297,10 @@ video.prev{width:100%; border-radius:12px; background:#000; margin-bottom:10px}
 }
 .tl-sc.on{background:linear-gradient(180deg,#241f4d,#1a1738); color:#c9bfff; border-left-color:var(--accent)}
 
+.sc-chip em.tr{font-style:normal; font-size:9.5px; color:#c9bfff; background:#241f4d; border-radius:6px; padding:1px 5px}
+.trk{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.trk .mbtn{flex:1 1 auto; min-width:70px}
+
 </style>
 </head>
 <body>
@@ -616,12 +620,16 @@ function allAudioLayers(proj) {
 }
 
 /* ---------- الرسم الكامل ---------- */
-function drawProject(ctx, proj, t) {
-  ctx.fillStyle = proj.bg || '#0b1020';
-  ctx.fillRect(0, 0, proj.w, proj.h);
-  const A = sceneAt(proj, t);
-  const lt = A.local;
-  const arr = A.sc.layers || [];
+const _SCBUF = { c1: null, c2: null };
+function sceneBuf(proj, which) {
+  let c = _SCBUF[which];
+  if (!c) { c = document.createElement('canvas'); _SCBUF[which] = c; }
+  if (c.width !== proj.w || c.height !== proj.h) { c.width = proj.w; c.height = proj.h; }
+  return c;
+}
+function drawSceneInto(ctx, proj, idx, lt) {
+  const sc = proj.scenes ? proj.scenes[idx] : null;
+  const arr = sc ? (sc.layers || []) : (proj.layers || []);
   for (let i = 0; i < arr.length; i++) {
     const L = arr[i];
     if (L.visible === false) continue;
@@ -636,6 +644,42 @@ function drawProject(ctx, proj, t) {
     if (s !== 1) ctx.scale(s, s);
     T.draw(ctx, L, P, proj);
     ctx.restore();
+  }
+}
+
+/* الانتقال بين المشاهد: none / fade / slide / wipe */
+function trOf(sc) { return sc && sc.tr && sc.tr.kind && sc.tr.kind !== 'none' ? sc.tr : null; }
+function trDur(sc) { const t = trOf(sc); return t ? Math.max(0.05, Math.min(1.5, t.dur || 0.4)) : 0; }
+
+function drawProject(ctx, proj, t) {
+  ctx.fillStyle = proj.bg || '#0b1020';
+  ctx.fillRect(0, 0, proj.w, proj.h);
+  const A = sceneAt(proj, t);
+  if (!proj.scenes || proj.scenes.length < 2 || A.i === 0) { drawSceneInto(ctx, proj, A.i, A.local); return; }
+  const tr = trOf(A.sc);
+  const td = trDur(A.sc);
+  if (!tr || A.local >= td) { drawSceneInto(ctx, proj, A.i, A.local); return; }
+  const p = Math.max(0, Math.min(1, A.local / td));
+  const prev = proj.scenes[A.i - 1];
+  const c1 = sceneBuf(proj, 'c1'), c2 = sceneBuf(proj, 'c2');
+  const g1 = c1.getContext('2d'), g2 = c2.getContext('2d');
+  g1.clearRect(0, 0, proj.w, proj.h);
+  g2.clearRect(0, 0, proj.w, proj.h);
+  drawSceneInto(g1, proj, A.i - 1, Math.max(0, prev.dur - 0.0005));
+  drawSceneInto(g2, proj, A.i, A.local);
+  const k = tr.kind;
+  if (k === 'slide') {
+    ctx.drawImage(c1, proj.w * p, 0);
+    ctx.drawImage(c2, -proj.w * (1 - p), 0);
+  } else if (k === 'wipe') {
+    ctx.drawImage(c1, 0, 0);
+    const hh = Math.max(1, proj.h * p);
+    ctx.drawImage(c2, 0, proj.h - hh, proj.w, hh, 0, proj.h - hh, proj.w, hh);
+  } else {
+    ctx.drawImage(c1, 0, 0);
+    ctx.globalAlpha = p;
+    ctx.drawImage(c2, 0, 0);
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -3774,14 +3818,40 @@ function renameScene(i) {
   $('#scOk').onclick = ok;
   $('#scName').onkeydown = ev => { if (ev.key === 'Enter') ok(); };
 }
+function trScene(i) {
+  const s = S.proj.scenes[i];
+  if (!s) return;
+  if (i === 0) { toast('أول مشهد ملهوش انتقال — بيبدأ زي ما هو'); return; }
+  const cur = s.tr || { kind: 'none', dur: 0.4 };
+  const opt = (k, l) => '<button class="mbtn ' + (cur.kind === k ? 'primary' : 'ghost') + '" data-trk="' + k + '">' + l + '</button>';
+  openModal('<h3>انتقال لمشهد ' + (i + 1) + '</h3><p class="sub">بيتعمل في أول ثانية من المشهد ده.</p>' +
+    '<div class="trk">' + opt('none', 'قطع') + opt('fade', 'تلاشي') + opt('slide', 'سحب') + opt('wipe', 'ستارة') + '</div>' +
+    '<div class="mrow"><div class="grow">مدة الانتقال<div class="hint" id="trHint">' + (cur.dur || 0.4).toFixed(1) + ' ثانية</div></div>' +
+    '<input id="trDur" class="inp" type="range" min="0.2" max="1.5" step="0.1" value="' + (cur.dur || 0.4) + '" style="width:130px;margin:0"></div>' +
+    '<button class="mbtn primary" data-close>تم</button>');
+  const setK = k => { s.tr = { kind: k, dur: Math.max(0.2, Math.min(1.5, parseFloat($('#trDur').value) || 0.4)) }; };
+  $('#modal').querySelectorAll('[data-trk]').forEach(btn => btn.onclick = () => {
+    setK(btn.dataset.trk);
+    $('#modal').querySelectorAll('[data-trk]').forEach(x => x.classList.toggle('primary', x === btn) || x.classList.toggle('ghost', x !== btn));
+    renderSceneBar(); renderTimeline(); S.dirty = true;
+  });
+  const dd = $('#trDur');
+  if (dd) dd.oninput = e => { setK(s.tr ? s.tr.kind : 'fade'); $('#trHint').textContent = parseFloat(e.target.value).toFixed(1) + ' ثانية'; S.dirty = true; };
+  const closeBtn = $('#modal').querySelector('[data-close]');
+  if (closeBtn) closeBtn.addEventListener('click', () => { snapshot(); renderSceneBar(); });
+}
+
 function renderSceneBar() {
   const el = $('#sceneBar');
   if (!el) return;
+  const TRN = { fade: 'تلاشي', slide: 'سحب', wipe: 'ستارة' };
   el.innerHTML = S.proj.scenes.map((s, i) =>
     '<button class="sc-chip' + (i === S.proj.selScene ? ' on' : '') + '" data-sc="' + i + '" title="' + esc(s.name) + '">' +
-    '<b>' + (i + 1) + '</b><span>' + esc(s.name) + '</span><i>' + s.dur.toFixed(1) + 'ث</i></button>').join('') +
+    '<b>' + (i + 1) + '</b><span>' + esc(s.name) + '</span><i>' + s.dur.toFixed(1) + 'ث</i>' +
+    (i > 0 && trOf(s) ? '<em class="tr">⇄ ' + TRN[trOf(s).kind] + '</em>' : '') + '</button>').join('') +
     '<button class="sc-chip tool add" data-scact="add" title="مشهد جديد">+ مشهد</button>' +
     '<button class="sc-chip tool" data-scact="dup" title="تكرار المشهد">⧉</button>' +
+    '<button class="sc-chip tool" data-scact="tr" title="انتقال المشهد">⇄</button>' +
     '<button class="sc-chip tool" data-scact="rename" title="اسم المشهد">✎</button>' +
     '<button class="sc-chip tool" data-scact="del" title="حذف المشهد">🗑</button>';
 }
@@ -4268,6 +4338,7 @@ function bind() {
       if (a === 'dup') addScene(true);
       if (a === 'del') delScene();
       if (a === 'rename') renameScene(S.proj.selScene);
+      if (a === 'tr') trScene(S.proj.selScene);
       return;
     }
     const chip = e.target.closest('[data-sc]');
@@ -4667,4 +4738,4 @@ document.addEventListener('DOMContentLoaded', boot);
 </script>
 
 </body>
-  </html>
+</html>
