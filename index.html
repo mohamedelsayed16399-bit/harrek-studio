@@ -1282,8 +1282,283 @@ TYPES.char = {
 const PROP_COLORS = {
   car: '#e0554a', tree: '#3fa35c', building: '#6b7a99', cloud: '#ffffff',
   sun: '#ffd166', moon: '#f6f2d8', star: '#ffd166', heart: '#ff5d7a',
-  ball: '#3fa9f5', balloon: '#ff7aa2', bubble: '#ffffff', arrow: '#22d3ee', box: '#d9a05b'
+  ball: '#3fa9f5', balloon: '#ff7aa2', bubble: '#ffffff', arrow: '#22d3ee', box: '#d9a05b',
+  chair: '#b9743f', table: '#a2703f', lamp: '#e8c56a', window: '#8a6b4a', door: '#8a5c3a',
+  clock: '#3c4a5c', cup: '#e8e2d8', book: '#b04a4a', phone: '#2c2f36', bicycle: '#3f8f9a',
+  bus: '#e0a24a', boat: '#8a5c3a', fish: '#f2a03d', bird: '#4a7ac9', flower: '#e0557d',
+  flag: '#3f8f6a', crown: '#e8c56a', key: '#c9a13f', pot: '#c0713f', sign: '#4a6ea8'
 };
+
+function drawChair(ctx, s, col) {
+  const w = s * 0.5, h = s * 0.5;
+  ctx.fillStyle = shade(col, -0.18);
+  rr(ctx, -w * 0.5, -h * 0.1, w * 0.12, h * 0.62, w * 0.04); ctx.fill();
+  rr(ctx, w * 0.38, -h * 0.1, w * 0.12, h * 0.62, w * 0.04); ctx.fill();
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.56, -h * 0.2, w * 1.12, h * 0.18, w * 0.06); ctx.fill();
+  rr(ctx, -w * 0.56, -h * 0.56, w * 1.12, h * 0.4, w * 0.08); ctx.fill();
+  ctx.fillStyle = shade(col, 0.12);
+  rr(ctx, -w * 0.46, -h * 0.5, w * 0.92, h * 0.26, w * 0.06); ctx.fill();
+}
+
+function drawTable(ctx, s, col) {
+  const w = s * 0.8, h = s * 0.42;
+  ctx.fillStyle = shade(col, -0.2);
+  rr(ctx, -w * 0.42, 0, w * 0.08, h, w * 0.02); ctx.fill();
+  rr(ctx, w * 0.34, 0, w * 0.08, h, w * 0.02); ctx.fill();
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.5, -h * 0.22, w, h * 0.22, w * 0.03); ctx.fill();
+  ctx.fillStyle = shade(col, 0.14);
+  rr(ctx, -w * 0.5, -h * 0.22, w, h * 0.06, w * 0.03); ctx.fill();
+}
+
+function drawLamp(ctx, s, col) {
+  const w = s * 0.4;
+  ctx.fillStyle = shade(col, -0.3);
+  rr(ctx, -w * 0.05, -w * 0.1, w * 0.1, w * 0.9, w * 0.03); ctx.fill();
+  rr(ctx, -w * 0.3, w * 0.72, w * 0.6, w * 0.1, w * 0.05); ctx.fill();
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.42, -w * 0.1);
+  ctx.lineTo(w * 0.42, -w * 0.1);
+  ctx.lineTo(w * 0.26, -w * 0.6);
+  ctx.lineTo(-w * 0.26, -w * 0.6);
+  ctx.closePath(); ctx.fill();
+  const g = ctx.createRadialGradient(0, 0, w * 0.05, 0, 0, w * 0.9);
+  g.addColorStop(0, '#ffe9a877'); g.addColorStop(1, '#ffe9a800');
+  ctx.fillStyle = g; ctx.fillRect(-w, -w * 0.2, w * 2, w * 1.6);
+}
+
+function drawWindow(ctx, s, col) {
+  const w = s * 0.62, h = s * 0.7;
+  ctx.fillStyle = '#bfe3f5';
+  rr(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.05); ctx.fill();
+  ctx.fillStyle = '#8fc9e8';
+  rr(ctx, -w * 0.5, -h * 0.1, w, h * 0.24, 0); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = w * 0.08; ctx.lineCap = 'round';
+  ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+  ctx.beginPath();
+  ctx.moveTo(0, -h * 0.5); ctx.lineTo(0, h * 0.5);
+  ctx.moveTo(-w * 0.5, 0); ctx.lineTo(w * 0.5, 0);
+  ctx.stroke();
+}
+
+function drawDoor(ctx, s, col) {
+  const w = s * 0.46, h = s * 0.74;
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.06); ctx.fill();
+  ctx.fillStyle = shade(col, 0.16);
+  rr(ctx, -w * 0.36, -h * 0.38, w * 0.72, h * 0.32, w * 0.04); ctx.fill();
+  rr(ctx, -w * 0.36, -h * 0.02, w * 0.72, h * 0.32, w * 0.04); ctx.fill();
+  ctx.fillStyle = '#e8c56a';
+  circle(ctx, w * 0.3, 0, w * 0.06, '#e8c56a');
+}
+
+function drawClock(ctx, s, col) {
+  const r = s * 0.34;
+  circle(ctx, 0, 0, r, col);
+  circle(ctx, 0, 0, r * 0.84, '#fdfaf2');
+  ctx.strokeStyle = '#2c2f36'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 0.42, r * 0.16); ctx.stroke();
+  circle(ctx, 0, 0, r * 0.07, '#2c2f36');
+}
+
+function drawCup(ctx, s, col) {
+  const w = s * 0.34, h = s * 0.4;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.5, -h * 0.4);
+  ctx.lineTo(w * 0.5, -h * 0.4);
+  ctx.lineTo(w * 0.36, h * 0.5);
+  ctx.lineTo(-w * 0.36, h * 0.5);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = w * 0.12;
+  ctx.beginPath(); ctx.arc(w * 0.5, 0, w * 0.26, -1.2, 1.2); ctx.stroke();
+  ctx.fillStyle = '#7a4a2a';
+  rr(ctx, -w * 0.42, -h * 0.44, w * 0.84, h * 0.08, w * 0.03); ctx.fill();
+  ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = w * 0.06;
+  ctx.beginPath(); ctx.moveTo(-w * 0.1, -h * 0.6); ctx.quadraticCurveTo(w * 0.1, -h * 0.8, -w * 0.05, -h * 0.95); ctx.stroke();
+}
+
+function drawBook(ctx, s, col) {
+  const w = s * 0.6, h = s * 0.44;
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.04); ctx.fill();
+  ctx.fillStyle = '#fdfaf2';
+  rr(ctx, -w * 0.44, -h * 0.42, w * 0.86, h * 0.7, w * 0.02); ctx.fill();
+  ctx.strokeStyle = shade(col, -0.2); ctx.lineWidth = w * 0.02;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath(); ctx.moveTo(-w * 0.36, -h * 0.3 + i * h * 0.14); ctx.lineTo(w * 0.3, -h * 0.3 + i * h * 0.14); ctx.stroke();
+  }
+}
+
+function drawPhone(ctx, s, col) {
+  const w = s * 0.34, h = s * 0.6;
+  ctx.fillStyle = shade(col, -0.1);
+  rr(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.18); ctx.fill();
+  ctx.fillStyle = '#bfe3f5';
+  rr(ctx, -w * 0.4, -h * 0.4, w * 0.8, h * 0.74, w * 0.06); ctx.fill();
+  ctx.fillStyle = shade(col, 0.1);
+  circle(ctx, 0, h * 0.42, w * 0.08, shade(col, 0.1));
+}
+
+function drawBicycle(ctx, s, col) {
+  const w = s * 0.7, r = w * 0.22;
+  ctx.strokeStyle = '#2c2f36'; ctx.lineWidth = w * 0.05;
+  circle(ctx, -w * 0.28, w * 0.16, r, 'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(-w * 0.28, w * 0.16, r, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(w * 0.28, w * 0.16, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w * 0.06; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.28, w * 0.16); ctx.lineTo(-w * 0.05, -w * 0.1);
+  ctx.lineTo(w * 0.2, -w * 0.1); ctx.lineTo(w * 0.28, w * 0.16);
+  ctx.moveTo(-w * 0.05, -w * 0.1); ctx.lineTo(w * 0.1, w * 0.16);
+  ctx.lineTo(-w * 0.28, w * 0.16);
+  ctx.stroke();
+  ctx.strokeStyle = '#2c2f36'; ctx.lineWidth = w * 0.05;
+  ctx.beginPath(); ctx.moveTo(w * 0.2, -w * 0.1); ctx.lineTo(w * 0.26, -w * 0.24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w * 0.14, -w * 0.24); ctx.lineTo(w * 0.34, -w * 0.24); ctx.stroke();
+}
+
+function drawBus(ctx, s, col) {
+  const w = s * 0.9, h = s * 0.46;
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.08); ctx.fill();
+  ctx.fillStyle = '#bfe3f5';
+  for (let i = 0; i < 4; i++) rr(ctx, -w * 0.42 + i * w * 0.22, -h * 0.36, w * 0.16, h * 0.3, w * 0.02), ctx.fill();
+  ctx.fillStyle = shade(col, -0.25);
+  rr(ctx, -w * 0.5, h * 0.1, w, h * 0.1, w * 0.02); ctx.fill();
+  circle(ctx, -w * 0.28, h * 0.5, w * 0.09, '#2c2f36');
+  circle(ctx, w * 0.28, h * 0.5, w * 0.09, '#2c2f36');
+}
+
+function drawBoat(ctx, s, col) {
+  const w = s * 0.8;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.5, 0);
+  ctx.lineTo(w * 0.5, 0);
+  ctx.lineTo(w * 0.34, w * 0.24);
+  ctx.lineTo(-w * 0.34, w * 0.24);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = shade(col, -0.3); ctx.lineWidth = w * 0.03;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -w * 0.5); ctx.stroke();
+  ctx.fillStyle = '#fdfaf2';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.02, -w * 0.46);
+  ctx.lineTo(w * 0.34, -w * 0.08);
+  ctx.lineTo(w * 0.02, -w * 0.08);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawFish(ctx, s, col) {
+  const w = s * 0.6;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w * 0.42, w * 0.24, 0, 0, 7); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.38, 0);
+  ctx.lineTo(-w * 0.6, -w * 0.18);
+  ctx.lineTo(-w * 0.6, w * 0.18);
+  ctx.closePath(); ctx.fill();
+  circle(ctx, w * 0.22, -w * 0.05, w * 0.06, '#ffffff');
+  circle(ctx, w * 0.24, -w * 0.05, w * 0.03, '#2c2f36');
+}
+
+function drawBird(ctx, s, col) {
+  const w = s * 0.6;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w * 0.3, w * 0.2, -0.2, 0, 7); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.05, -w * 0.05);
+  ctx.quadraticCurveTo(w * 0.2, -w * 0.5, w * 0.45, -w * 0.12);
+  ctx.quadraticCurveTo(w * 0.2, -w * 0.1, -w * 0.05, -w * 0.05);
+  ctx.closePath(); ctx.fill();
+  circle(ctx, w * 0.28, -w * 0.14, w * 0.12, col);
+  circle(ctx, w * 0.32, -w * 0.16, w * 0.035, '#2c2f36');
+  ctx.fillStyle = '#f2b33d';
+  ctx.beginPath(); ctx.moveTo(w * 0.4, -w * 0.14); ctx.lineTo(w * 0.5, -w * 0.1); ctx.lineTo(w * 0.4, -w * 0.06); ctx.closePath(); ctx.fill();
+}
+
+function drawFlower(ctx, s, col) {
+  const w = s * 0.4;
+  ctx.strokeStyle = '#3f8f52'; ctx.lineWidth = w * 0.1; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, w * 0.5); ctx.lineTo(0, -w * 0.05); ctx.stroke();
+  ctx.fillStyle = '#3f8f52';
+  ctx.beginPath(); ctx.ellipse(-w * 0.2, w * 0.22, w * 0.18, w * 0.09, -0.4, 0, 7); ctx.fill();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    circle(ctx, Math.cos(a) * w * 0.22, -w * 0.1 + Math.sin(a) * w * 0.22, w * 0.16, col);
+  }
+  circle(ctx, 0, -w * 0.1, w * 0.14, '#f2c94c');
+}
+
+function drawFlag(ctx, s, col) {
+  const w = s * 0.5;
+  ctx.strokeStyle = '#8a6b4a'; ctx.lineWidth = w * 0.08; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-w * 0.4, -w * 0.7); ctx.lineTo(-w * 0.4, w * 0.7); ctx.stroke();
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.36, -w * 0.66);
+  ctx.quadraticCurveTo(w * 0.2, -w * 0.5, w * 0.52, -w * 0.62);
+  ctx.lineTo(w * 0.52, -w * 0.08);
+  ctx.quadraticCurveTo(w * 0.2, w * 0.04, -w * 0.36, -w * 0.12);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawCrown(ctx, s, col) {
+  const w = s * 0.6;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.5, w * 0.24);
+  ctx.lineTo(-w * 0.5, -w * 0.26);
+  ctx.lineTo(-w * 0.24, w * 0.02);
+  ctx.lineTo(0, -w * 0.4);
+  ctx.lineTo(w * 0.24, w * 0.02);
+  ctx.lineTo(w * 0.5, -w * 0.26);
+  ctx.lineTo(w * 0.5, w * 0.24);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade(col, -0.2);
+  rr(ctx, -w * 0.5, w * 0.16, w, w * 0.14, w * 0.04); ctx.fill();
+  circle(ctx, 0, -w * 0.04, w * 0.07, '#ff5d7a');
+}
+
+function drawKey(ctx, s, col) {
+  const w = s * 0.6;
+  ctx.strokeStyle = col; ctx.lineWidth = w * 0.1; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(-w * 0.24, 0, w * 0.18, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-w * 0.06, 0); ctx.lineTo(w * 0.46, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w * 0.26, 0); ctx.lineTo(w * 0.26, w * 0.18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w * 0.4, 0); ctx.lineTo(w * 0.4, w * 0.14); ctx.stroke();
+}
+
+function drawPot(ctx, s, col) {
+  const w = s * 0.5;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.44, -w * 0.3);
+  ctx.quadraticCurveTo(-w * 0.52, w * 0.3, -w * 0.24, w * 0.44);
+  ctx.lineTo(w * 0.24, w * 0.44);
+  ctx.quadraticCurveTo(w * 0.52, w * 0.3, w * 0.44, -w * 0.3);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade(col, 0.14);
+  rr(ctx, -w * 0.34, -w * 0.44, w * 0.68, w * 0.16, w * 0.06); ctx.fill();
+  ctx.strokeStyle = shade(col, -0.2); ctx.lineWidth = w * 0.03;
+  ctx.beginPath(); ctx.moveTo(-w * 0.3, -w * 0.1); ctx.lineTo(w * 0.3, -w * 0.1); ctx.stroke();
+}
+
+function drawSign(ctx, s, col) {
+  const w = s * 0.7;
+  ctx.strokeStyle = '#8a6b4a'; ctx.lineWidth = w * 0.06;
+  ctx.beginPath(); ctx.moveTo(0, w * 0.4); ctx.lineTo(0, w * 0.02); ctx.stroke();
+  ctx.fillStyle = col;
+  rr(ctx, -w * 0.4, -w * 0.28, w * 0.8, w * 0.34, w * 0.05); ctx.fill();
+  ctx.fillStyle = '#fdfaf2';
+  rr(ctx, -w * 0.3, -w * 0.18, w * 0.6, w * 0.05, w * 0.02); ctx.fill();
+  rr(ctx, -w * 0.3, -w * 0.06, w * 0.42, w * 0.05, w * 0.02); ctx.fill();
+}
 
 TYPES.prop = {
   label: 'عنصر',
@@ -1291,7 +1566,11 @@ TYPES.prop = {
     { key: 'kind', label: 'العنصر', kind: 'select', options: [
       ['car', 'سيارة'], ['tree', 'شجرة'], ['building', 'مبنى'], ['cloud', 'سحابة'],
       ['sun', 'شمس'], ['moon', 'قمر'], ['star', 'نجمة'], ['heart', 'قلب'],
-      ['ball', 'كورة'], ['balloon', 'بالون'], ['bubble', 'فقاعة كلام'], ['arrow', 'سهم'], ['box', 'صندوق']
+      ['ball', 'كورة'], ['balloon', 'بالون'], ['bubble', 'فقاعة كلام'], ['arrow', 'سهم'], ['box', 'صندوق'],
+      ['chair', 'كرسي'], ['table', 'طرابيزة'], ['lamp', 'لمبة'], ['window', 'شباك'], ['door', 'باب'],
+      ['clock', 'ساعة'], ['cup', 'كوباية'], ['book', 'كتاب'], ['phone', 'تليفون'], ['bicycle', 'عجلة'],
+      ['bus', 'أتوبيس'], ['boat', 'مركب'], ['fish', 'سمكة'], ['bird', 'عصفور'], ['flower', 'وردة'],
+      ['flag', 'علم'], ['crown', 'تاج'], ['key', 'مفتاح'], ['pot', 'زير'], ['sign', 'لافتة']
     ] },
     { key: 'size', label: 'الحجم', kind: 'num', min: 20, max: 2000, step: 1 },
     { key: 'color', label: 'اللون', kind: 'color' },
@@ -1340,6 +1619,26 @@ TYPES.prop = {
       case 'bubble': drawBubble(ctx, s, col); break;
       case 'arrow': drawArrow(ctx, s, col); break;
       case 'box': drawBox(ctx, s, col); break;
+      case 'chair': drawChair(ctx, s, col); break;
+      case 'table': drawTable(ctx, s, col); break;
+      case 'lamp': drawLamp(ctx, s, col); break;
+      case 'window': drawWindow(ctx, s, col); break;
+      case 'door': drawDoor(ctx, s, col); break;
+      case 'clock': drawClock(ctx, s, col); break;
+      case 'cup': drawCup(ctx, s, col); break;
+      case 'book': drawBook(ctx, s, col); break;
+      case 'phone': drawPhone(ctx, s, col); break;
+      case 'bicycle': drawBicycle(ctx, s, col); break;
+      case 'bus': drawBus(ctx, s, col); break;
+      case 'boat': drawBoat(ctx, s, col); break;
+      case 'fish': drawFish(ctx, s, col); break;
+      case 'bird': drawBird(ctx, s, col); break;
+      case 'flower': drawFlower(ctx, s, col); break;
+      case 'flag': drawFlag(ctx, s, col); break;
+      case 'crown': drawCrown(ctx, s, col); break;
+      case 'key': drawKey(ctx, s, col); break;
+      case 'pot': drawPot(ctx, s, col); break;
+      case 'sign': drawSign(ctx, s, col); break;
       default: ctx.fillStyle = col; rr(ctx, -s / 2, -s / 2, s, s, 20); ctx.fill();
     }
   }
@@ -5067,7 +5366,11 @@ function queueSave() {
 
 /* ---------- الوقت والتشغيل ---------- */
 function setT(t, quiet) {
+  const wasT = S.t;
   S.t = clamp(t, 0, S.proj.duration);
+  if (S.playing && typeof audioPlayFrom === 'function' && Math.abs(S.t - wasT) > 0.12) {
+    audioPlayFrom(S.proj, S.t);
+  }
   const sc = $('#scrub');
   if (sc.value !== String(S.t)) sc.value = S.t;
   $('#timeLabel').textContent = S.t.toFixed(1) + ' / ' + S.proj.duration.toFixed(1);
@@ -5829,4 +6132,4 @@ document.addEventListener('DOMContentLoaded', boot);
 </script>
 
 </body>
-</html>
+  </html>
