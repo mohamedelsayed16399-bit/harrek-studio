@@ -1286,8 +1286,48 @@ const PROP_COLORS = {
   chair: '#b9743f', table: '#a2703f', lamp: '#e8c56a', window: '#8a6b4a', door: '#8a5c3a',
   clock: '#3c4a5c', cup: '#e8e2d8', book: '#b04a4a', phone: '#2c2f36', bicycle: '#3f8f9a',
   bus: '#e0a24a', boat: '#8a5c3a', fish: '#f2a03d', bird: '#4a7ac9', flower: '#e0557d',
-  flag: '#3f8f6a', crown: '#e8c56a', key: '#c9a13f', pot: '#c0713f', sign: '#4a6ea8'
+  flag: '#3f8f6a', crown: '#e8c56a', key: '#c9a13f', pot: '#c0713f', sign: '#4a6ea8', egypt: '#e8d9b0'
 };
+
+
+/* خريطة مصر: حدود مبسّطة + النيل + ٤ مدن */
+const EGYPT_PTS = [
+  [0.06, 0.08], [0.62, 0.05], [0.67, 0.13], [0.79, 0.22], [0.70, 0.33],
+  [0.63, 0.24], [0.59, 0.27], [0.67, 0.42], [0.73, 0.56], [0.76, 0.66],
+  [0.78, 0.93], [0.08, 0.93], [0.05, 0.40]
+];
+const EGYPT_CITIES = [
+  { x: 0.58, y: 0.25 }, { x: 0.40, y: 0.10 }, { x: 0.66, y: 0.82 }, { x: 0.65, y: 0.12 }
+];
+function egyptPath(ctx, s) {
+  ctx.beginPath();
+  EGYPT_PTS.forEach((p, i) => {
+    const x = (p[0] - 0.5) * s, y = (p[1] - 0.5) * s;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+}
+function drawEgypt(ctx, s, col) {
+  ctx.fillStyle = col;
+  egyptPath(ctx, s); ctx.fill();
+  ctx.strokeStyle = shade(col, -0.28); ctx.lineWidth = Math.max(2, s * 0.008); ctx.stroke();
+  ctx.strokeStyle = '#4a90c2'; ctx.lineWidth = Math.max(3, s * 0.016); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo((0.64 - 0.5) * s, (0.84 - 0.5) * s);
+  ctx.quadraticCurveTo((0.56 - 0.5) * s, (0.6 - 0.5) * s, (0.58 - 0.5) * s, (0.4 - 0.5) * s);
+  ctx.quadraticCurveTo((0.6 - 0.5) * s, (0.3 - 0.5) * s, (0.56 - 0.5) * s, (0.14 - 0.5) * s);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(2, s * 0.01);
+  ctx.beginPath();
+  ctx.moveTo((0.56 - 0.5) * s, (0.16 - 0.5) * s);
+  ctx.lineTo((0.46 - 0.5) * s, (0.08 - 0.5) * s);
+  ctx.moveTo((0.56 - 0.5) * s, (0.16 - 0.5) * s);
+  ctx.lineTo((0.64 - 0.5) * s, (0.08 - 0.5) * s);
+  ctx.stroke();
+  EGYPT_CITIES.forEach(c => {
+    circle(ctx, (c.x - 0.5) * s, (c.y - 0.5) * s * 0.78, Math.max(2.5, s * 0.014), '#8a5a2b');
+  });
+}
 
 function drawChair(ctx, s, col) {
   const w = s * 0.5, h = s * 0.5;
@@ -1570,7 +1610,7 @@ TYPES.prop = {
       ['chair', 'كرسي'], ['table', 'طرابيزة'], ['lamp', 'لمبة'], ['window', 'شباك'], ['door', 'باب'],
       ['clock', 'ساعة'], ['cup', 'كوباية'], ['book', 'كتاب'], ['phone', 'تليفون'], ['bicycle', 'عجلة'],
       ['bus', 'أتوبيس'], ['boat', 'مركب'], ['fish', 'سمكة'], ['bird', 'عصفور'], ['flower', 'وردة'],
-      ['flag', 'علم'], ['crown', 'تاج'], ['key', 'مفتاح'], ['pot', 'زير'], ['sign', 'لافتة']
+      ['flag', 'علم'], ['crown', 'تاج'], ['key', 'مفتاح'], ['pot', 'زير'], ['sign', 'لافتة'], ['egypt', 'خريطة مصر']
     ] },
     { key: 'size', label: 'الحجم', kind: 'num', min: 20, max: 2000, step: 1 },
     { key: 'color', label: 'اللون', kind: 'color' },
@@ -1639,6 +1679,7 @@ TYPES.prop = {
       case 'key': drawKey(ctx, s, col); break;
       case 'pot': drawPot(ctx, s, col); break;
       case 'sign': drawSign(ctx, s, col); break;
+      case 'egypt': drawEgypt(ctx, s, col); break;
       default: ctx.fillStyle = col; rr(ctx, -s / 2, -s / 2, s, s, 20); ctx.fill();
     }
   }
@@ -2896,13 +2937,16 @@ function tplTimeline() {
 function tplIntro() {
   const proj = baseProject('مقدمة قناة', '9:16', 5);
   const W = proj.w, H = proj.h;
-  const bg = newLayer('bg', proj, { p: { kind: 'neon' }, name: 'خلفية' });
-  const ring = newLayer('shape', proj, { name: 'دايرة', p: { kind: 'circle', w: W * 0.9, h: W * 0.9, y: H * 0.42, color: '#7c5cff', opacity: 0.35 } });
-  const ttl = newLayer('text', proj, { name: 'اسم القناة', p: { text: 'حكايات من الأرشيف', size: 70, weight: '900', y: H * 0.4, color: '#ffffff', stroke: 4 } });
-  const sub = newLayer('text', proj, { name: 'سطر', p: { text: 'حكايات مصرية كل يوم', size: 46, weight: '600', y: H * 0.48, color: '#a9b8ff' } });
-  proj.layers = [bg, ring, ttl, sub];
+  const bg = newLayer('bg', proj, { p: { kind: 'night' }, name: 'خلفية' });
+  const ring = newLayer('shape', proj, { name: 'دايرة', p: { kind: 'circle', w: W * 0.52, h: W * 0.52, y: H * 0.3, color: '#7c5cff', opacity: 0.3 } });
+  const ring2 = newLayer('shape', proj, { name: 'دايرة صغيرة', p: { kind: 'circle', w: W * 0.18, h: W * 0.18, x: W * 0.74, y: H * 0.46, color: '#22d3ee', opacity: 0.35 } });
+  const ttl = newLayer('text', proj, { name: 'اسم القناة', p: { text: 'حكايات من الأرشيف', size: 68, weight: '900', y: H * 0.5, color: '#ffffff', stroke: 4 } });
+  const sub = newLayer('text', proj, { name: 'سطر', p: { text: 'حكايات مصرية كل يوم', size: 44, weight: '600', y: H * 0.58, color: '#a9b8ff' } });
+  proj.layers = [bg, ring, ring2, ttl, sub];
   ring.anim.scale = [{ t: 0, v: 0.2, e: 'out' }, { t: 1.1, v: 1, e: 'back' }];
   ring.anim.rot = [{ t: 0, v: 0, e: 'linear' }, { t: 5, v: 180, e: 'linear' }];
+  ring2.anim.x = [{ t: 0, v: W * 0.8, e: 'inout' }, { t: 2.5, v: W * 0.2, e: 'inout' }, { t: 5, v: W * 0.8, e: 'inout' }];
+  ring2.anim.scale = [{ t: 0, v: 0.4, e: 'out' }, { t: 1.4, v: 1, e: 'out' }];
   ttl.anim.scale = [{ t: 0.3, v: 0.4, e: 'back' }, { t: 1.1, v: 1, e: 'out' }];
   ttl.anim.opacity = [{ t: 0.3, v: 0, e: 'out' }, { t: 0.9, v: 1, e: 'out' }];
   sub.anim.opacity = [{ t: 1.2, v: 0, e: 'out' }, { t: 1.8, v: 1, e: 'out' }];
@@ -2944,18 +2988,23 @@ function tplMap() {
   const proj = baseProject('خريطة', '9:16', 12);
   const W = proj.w, H = proj.h;
   const bg = newLayer('bg', proj, { p: { kind: 'desert' }, name: 'خلفية' });
-  const land = newLayer('shape', proj, { name: 'مصر', p: { kind: 'rect', w: W * 0.52, h: W * 0.52, radius: 90, y: H * 0.44, color: '#e8d9b0' } });
-  const dot = newLayer('shape', proj, { name: 'النقطة', p: { kind: 'circle', w: 46, h: 46, x: W * 0.42, y: H * 0.4, color: '#ff5d5d' } });
-  const ring = newLayer('shape', proj, { name: 'هالة', p: { kind: 'circle', w: 120, h: 120, x: W * 0.42, y: H * 0.4, color: '#ff5d5d', opacity: 0.3 } });
-  const label = newLayer('text', proj, { name: 'المكان', p: { text: 'اسم المكان', size: 56, weight: '900', x: W * 0.62, y: H * 0.3, color: '#ffffff' } });
-  proj.layers = [bg, land, ring, dot, label];
-  land.anim.scale = [{ t: 0, v: 0.9, e: 'out' }, { t: 1.2, v: 1, e: 'out' }];
+  const map = newLayer('prop', proj, { name: 'خريطة مصر', p: { kind: 'egypt', size: W * 0.86, x: W * 0.5, y: H * 0.5, color: '#e8d9b0' } });
+  const px = W * 0.5 + (0.58 - 0.5) * W * 0.86;
+  const py = H * 0.5 + (0.25 - 0.5) * W * 0.86 * 0.78;
+  const ring = newLayer('shape', proj, { name: 'هالة', p: { kind: 'circle', w: 130, h: 130, x: px, y: py, color: '#ff5d5d', opacity: 0.35 } });
+  const dot = newLayer('shape', proj, { name: 'النقطة', p: { kind: 'circle', w: 44, h: 44, x: px, y: py, color: '#e03b3b' } });
+  const label = newLayer('text', proj, { name: 'اسم المكان', p: { text: 'القاهرة', size: 54, weight: '900', x: px - W * 0.22, y: py - H * 0.055, color: '#5a3f22' } });
+  const ttl = newLayer('text', proj, { name: 'العنوان', p: { text: 'على خريطة مصر', size: 58, weight: '900', y: H * 0.1, color: '#5a3f22' } });
+  proj.layers = [bg, map, ring, dot, label, ttl];
+  map.anim.scale = [{ t: 0, v: 0.88, e: 'out' }, { t: 1.2, v: 1, e: 'out' }];
   dot.anim.scale = [{ t: 1.4, v: 0, e: 'back' }, { t: 2, v: 1, e: 'out' }];
-  ring.anim.scale = [{ t: 1.4, v: 0.4, e: 'out' }, { t: 2.6, v: 1.6, e: 'out' }, { t: 3.6, v: 0.9, e: 'inout' }, { t: 4.6, v: 1.6, e: 'out' }];
-  ring.anim.opacity = [{ t: 1.4, v: 0.5, e: 'out' }, { t: 2.6, v: 0.1, e: 'out' }, { t: 3.6, v: 0.5, e: 'out' }, { t: 4.6, v: 0.1, e: 'out' }];
+  ring.anim.scale = [{ t: 1.4, v: 0.4, e: 'out' }, { t: 2.6, v: 1.7, e: 'out' }, { t: 3.6, v: 0.9, e: 'inout' }, { t: 4.6, v: 1.7, e: 'out' }];
+  ring.anim.opacity = [{ t: 1.4, v: 0.55, e: 'out' }, { t: 2.6, v: 0.08, e: 'out' }, { t: 3.6, v: 0.55, e: 'out' }, { t: 4.6, v: 0.08, e: 'out' }];
   label.anim.opacity = [{ t: 2, v: 0, e: 'out' }, { t: 2.7, v: 1, e: 'out' }];
+  ttl.anim.opacity = [{ t: 0, v: 0, e: 'out' }, { t: 0.8, v: 1, e: 'out' }];
   return proj;
 }
+
 
 const TEMPLATES = [
   { key: 'demo', name: 'مشهد ترحيب', desc: 'مدينة بالليل + شخصية بتوحّي + سيارة', make: tplDemo },
@@ -4090,7 +4139,10 @@ function bind() {
       const id = uid();
       registerAudio(id, f.name, buf, f);
       idbSave(id, f.name, f);
-      addLayer('audio', { p: { src: id, in: 0, dur: Math.min(buf.duration, S.proj.duration), offset: 0, volume: 1, mute: '0' }, name: 'صوت · ' + f.name.slice(0, 18) });
+      const adur = Math.round(buf.duration * 10) / 10;
+      if (adur > S.proj.duration + 0.2) S.proj.duration = adur;
+      addLayer('audio', { p: { src: id, in: 0, dur: adur, offset: 0, volume: 1, mute: '0' }, name: 'صوت · ' + f.name.slice(0, 18) });
+      toast('المدة اتظبطت على طول الصوت: ' + adur + ' ث');
     } catch (err) {
       openModal('<h3>الملف مش مقروء</h3><p class="sub">جرّب mp3 أو wav أو m4a.</p><button class="mbtn primary" data-close>تمام</button>');
     }
