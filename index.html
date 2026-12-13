@@ -627,12 +627,23 @@ TYPES.text = {
     }
   }),
   bounds: (L, P) => ({ w: Math.max(120, (String(P.text || '').length || 4) * P.size * 0.55), h: P.size * 1.5 }),
-  draw: (ctx, L, P) => {
+  draw: (ctx, L, P, proj) => {
     ctx.font = `${P.weight || 700} ${P.size}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = 'rtl';
-    const lines = String(P.text === undefined ? '' : P.text).split('\n');
+    const maxW = ((proj ? proj.w : 1080) * 0.9) / (P.scale || 1);
+    const lines = [];
+    String(P.text === undefined ? '' : P.text).split('\n').forEach(ln => {
+      if (ctx.measureText(ln).width <= maxW) { lines.push(ln); return; }
+      let cur = '';
+      ln.split(' ').forEach(w => {
+        const t = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = t;
+      });
+      if (cur) lines.push(cur);
+    });
     const lh = P.size * 1.32;
     const y0 = -((lines.length - 1) * lh) / 2;
     if (P.stroke > 0) {
