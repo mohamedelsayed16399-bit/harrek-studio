@@ -343,7 +343,8 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.musicBtn = '1';
-    b.innerHTML = '<b>🎵</b> موسيقى';
+    b.className = 'add-btn';
+    b.innerHTML = '<span class="plus">🎵</span> موسيقى';
     b.onclick = showMusic;
     bar.appendChild(b);
   }
