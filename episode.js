@@ -131,7 +131,9 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.epBtn = '1';
-    b.innerHTML = '<b>🎬</b> قالب حلقة';
+    b.className = 'add-btn';
+    b.dataset.epBtn = '1';
+    b.innerHTML = '<span class="plus">🎬</span> قالب حلقة';
     b.onclick = () => {
       if (H.showTemplates) { H.showTemplates(); return; }
     };
