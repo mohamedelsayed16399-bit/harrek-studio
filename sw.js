@@ -1,8 +1,8 @@
 /* حرّك — عامل خدمة للأوفلاين
    الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
    الملفات التانية: الكاش الأول. */
-const CACHE = 'harrek-v216';
-const CORE = ['./chars.js', './index.html', './app.css', './app-core.js', './app-scene.js', './app-anim.js', './app-export.js', './app-ui.js', './app-ui-inspector.js', './app-ui-media.js', './app-ui-share.js', './app-ui-events.js', './app-ui-extra.js', './mp4-muxer.v1.min.js', './bg-eg.js', './music.js', './episode.js', './kufi.js', './fonts2a.js', './fonts2b.js',
+const CACHE = 'harrek-v217';
+const CORE = ['./render-worker.js', './worker-grade.js', './chars.js', './index.html', './app.css', './app-core.js', './app-scene.js', './app-anim.js', './app-export.js', './app-ui.js', './app-ui-inspector.js', './app-ui-media.js', './app-ui-share.js', './app-ui-events.js', './app-ui-extra.js', './mp4-muxer.v1.min.js', './bg-eg.js', './music.js', './episode.js', './kufi.js', './fonts2a.js', './fonts2b.js',
   './manifest.webmanifest', './bg-street-night.svg', './bg-room.svg'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
     for (const u of CORE) {
       try {
         const res = await fetch(new Request(u, { cache: 'reload' }));
-        /* منخزّنش رد فاضي — كان بيخلّي الموقع يفتح على ملفات ٠ بايت */
+        /* منخزّنش رد فاضي — كان بيخلّي الموقع يفتح على ملفات 0 بايت */
         if (res && res.status === 200 && res.headers.get('content-length') !== '0') await c.put(u, res);
       } catch (err) { /* تجاهل */ }
     }

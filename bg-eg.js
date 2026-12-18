@@ -1,4 +1,4 @@
-/* خلفيات مصرية إضافية (٢٠) — ملف منفصل عشان حجم index.html يفضل صغير */
+/* خلفيات مصرية إضافية (20) — ملف منفصل عشان حجم index.html يفضل صغير */
 (function () {
   const H = window.HK;
   if (!H || !H.U || !H.BG) { console.warn('bg-eg: HK not ready'); return; }
@@ -90,7 +90,7 @@ function egMinaret(ctx, x, baseY, h, col, lit) {
 
 
 const BG_EG = {
-  /* ١) أهرامات الجيزة وقت الغروب */
+  /* 1) أهرامات الجيزة وقت الغروب */
   pyramids(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#1d1440'], [0.28, '#5c2f63'], [0.5, '#c05a52'], [0.68, '#f0913f'], [0.82, '#f7b96b'], [1, '#e8a05a']]);
     const sx = W * 0.16 - off * 0.04, sy = egY(0.66, H);
@@ -135,7 +135,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٢) كورنيش إسكندرية */
+  /* 2) كورنيش إسكندرية */
   corniche(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#243b63'], [0.3, '#4b6c92'], [0.52, '#a8bfd0'], [0.6, '#e9d3b0'], [1, '#cfb894']]);
     const seaY = egY(0.58, H), gy = egY(0.82, H);
@@ -197,7 +197,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٣) حوش البيت */
+  /* 3) حوش البيت */
   hawsh(ctx, W, H, off) {
     const gy = egY(0.80, H);
     egWall(ctx, W, H, gy, '#5a4a52', '#8d7a72');
@@ -252,7 +252,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٤) مزرعة */
+  /* 4) مزرعة */
   farm(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#7ec8e8'], [0.35, '#a9dced'], [0.62, '#e8f2c8'], [1, '#f5e7a8']]);
     const gy = egY(0.78, H);
@@ -299,7 +299,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٥) القاهرة القديمة بالليل */
+  /* 5) القاهرة القديمة بالليل */
   oldcairo(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#0a1024'], [0.4, '#1b2148'], [0.7, '#3a2b52'], [1, '#5c3a52']]);
     const gy = egY(0.82, H);
@@ -343,7 +343,7 @@ const BG_EG = {
     ctx.fillRect(-W / 2 - 120, gy, W + 240, H / 2 - gy + 20);
   },
 
-  /* ٦) قاعة فرح */
+  /* 6) قاعة فرح */
   wedding(ctx, W, H, off) {
     const gy = egY(0.80, H);
     egWall(ctx, W, H, gy, '#241028', '#4a1c3a');
@@ -406,7 +406,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٧) استاد كورة */
+  /* 7) استاد كورة */
   stadium(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#0f1c33'], [0.4, '#1c3450'], [1, '#28455f']]);
     const gy = egY(0.62, H), fgy = egY(0.82, H);
@@ -447,7 +447,7 @@ const BG_EG = {
     ctx.beginPath(); ctx.ellipse(0, gy + (fgy - gy) * 0.62, W * 0.22, H * 0.03, 0, 0, 7); ctx.stroke();
   },
 
-  /* ٨) جامع من جوه */
+  /* 8) جامع من جوه */
   mosque(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#2a3a4a', '#4a5c6a');
@@ -498,7 +498,7 @@ const BG_EG = {
     }
   },
 
-  /* ٩) فصل مدرسة */
+  /* 9) فصل مدرسة */
   classroom(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#c9d6d2', '#a8bab6');
@@ -536,7 +536,7 @@ const BG_EG = {
     }
   },
 
-  /* ١٠) صيدلية */
+  /* 10) صيدلية */
   pharmacy(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#eef6f6', '#d3e4e6');
@@ -576,7 +576,7 @@ const BG_EG = {
     egFloor(ctx, W, H, gy, '#e6f0f2', '#b8cbd0', 'rgba(120,150,160,.18)', 8, 4);
   },
 
-  /* ١١) فرن بلدي */
+  /* 11) فرن بلدي */
   bakery(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#5a4030', '#8a6a4a');
@@ -627,7 +627,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٢) جيم */
+  /* 12) جيم */
   gym(ctx, W, H, off) {
     const gy = egY(0.84, H);
     egWall(ctx, W, H, gy, '#2b3642', '#41505f');
@@ -687,7 +687,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٣) عيادة */
+  /* 13) عيادة */
   clinic(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#eaf3f8', '#cddde8');
@@ -737,7 +737,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٤) قطر من جوه */
+  /* 14) قطر من جوه */
   train(ctx, W, H, off) {
     const gy = egY(0.84, H);
     egWall(ctx, W, H, gy, '#dfe6ec', '#b9c6d0');
@@ -782,7 +782,7 @@ const BG_EG = {
     rr(ctx, -W / 2 - 120, -H * 0.50, W + 240, H * 0.06, 4); ctx.fill();
   },
 
-  /* ١٥) شاطئ */
+  /* 15) شاطئ */
   beach(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#4fa8d8'], [0.35, '#8fd0ea'], [0.6, '#d8f0f6'], [1, '#f6f0dc']]);
     const sy = egY(0.56, H), gy = egY(0.78, H);
@@ -833,7 +833,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٦) جبل سيناء */
+  /* 16) جبل سيناء */
   mountain(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#2a2050'], [0.3, '#6a3a60'], [0.55, '#c06a52'], [0.75, '#f0a05a'], [1, '#f6c88a']]);
     const gy = egY(0.84, H);
@@ -869,7 +869,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٧) جنينة */
+  /* 17) جنينة */
   garden(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#8fd0e8'], [0.4, '#b8e4f0'], [0.62, '#e8f4d8'], [1, '#f0eec8']]);
     const gy = egY(0.80, H);
@@ -911,7 +911,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٨) مول */
+  /* 18) مول */
   mall(ctx, W, H, off) {
     const gy = egY(0.82, H);
     egWall(ctx, W, H, gy, '#e8ecf2', '#cfd6e0');
@@ -968,7 +968,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ١٩) ورشة/جراج */
+  /* 19) ورشة/جراج */
   workshop(ctx, W, H, off) {
     const gy = egY(0.84, H);
     egWall(ctx, W, H, gy, '#4a5058', '#6a7078');
@@ -1037,7 +1037,7 @@ const BG_EG = {
     ctx.restore();
   },
 
-  /* ٢٠) كوبري على النيل بالليل */
+  /* 20) كوبري على النيل بالليل */
   bridge(ctx, W, H, off) {
     bgSky(ctx, W, H, [[0, '#080e22'], [0.35, '#16224a'], [0.6, '#2a2a52'], [1, '#3c2a4a']]);
     const wy = egY(0.66, H), gy = egY(0.82, H);

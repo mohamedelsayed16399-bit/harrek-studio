@@ -1,4 +1,4 @@
-/* قالب «حلقة ٣٠ ثانية» — ٥ مشاهد بأنتقالات حقيقية. ملف منفصل عشان index.html يفضل صغير */
+/* قالب «حلقة 30 ثانية» — 5 مشاهد بأنتقالات حقيقية. ملف منفصل عشان index.html يفضل صغير */
 (function () {
   const H = window.HK;
   if (!H || !H.TEMPLATES || !H.baseProject) return;
@@ -39,15 +39,15 @@
   }
 
   function make() {
-    const proj = H.baseProject('حلقة ٣٠ ث', '9:16', 30);
+    const proj = H.baseProject('حلقة 30 ث', '9:16', 30);
     const W = proj.w, Hh = proj.h;
 
-    /* ── ١) هوك: ٦ ث ── */
-    const s1 = { id: H.uid(), name: '١ · هوك', dur: 6, tr: { kind: 'fade', dur: 0.45 }, layers: [] };
+    /* ── 1) هوك: 6 ث ── */
+    const s1 = { id: H.uid(), name: '1 · هوك', dur: 6, tr: { kind: 'fade', dur: 0.45 }, layers: [] };
     const bg1 = H.newLayer('bg', proj, { name: 'كورنيش', p: { kind: 'corniche' } });
     const c1 = ch(proj, 'saye3', 0.42, 0.34, 'البطل'); standOn(proj, c1, 'corniche');
     const t1 = txt(proj, 'حكاية من إسكندرية', 76, 0.20, '#fff6e0');
-    const t1b = txt(proj, '٣٠ ثانية · ٥ مشاهد', 40, 0.275, '#ffe2b0', '600');
+    const t1b = txt(proj, '30 ثانية · 5 مشاهد', 40, 0.275, '#ffe2b0', '600');
     s1.layers = [bg1, c1, t1, t1b];
     H.POSES.wave.run(c1, 6);
     popIn(t1, 0.15, 0.5, 0.45);
@@ -58,8 +58,8 @@
     boat1.anim.x = [{ t: 0, v: -W * 0.25, e: 'linear' }, { t: 6, v: W * 1.15, e: 'linear' }];
     boat1.anim.bob = [{ t: 0, v: 0, e: 'linear' }, { t: 0.7, v: 1.4, e: 'linear' }, { t: 1.4, v: 0, e: 'linear' }, { t: 2.1, v: 1.4, e: 'linear' }, { t: 2.8, v: 0, e: 'linear' }, { t: 3.5, v: 1.4, e: 'linear' }, { t: 4.2, v: 0, e: 'linear' }, { t: 4.9, v: 1.4, e: 'linear' }, { t: 5.6, v: 0, e: 'linear' }];
 
-    /* ── ٢) تمهيد: ٦ ث ── */
-    const s2 = { id: H.uid(), name: '٢ · تمهيد', dur: 6, tr: { kind: 'slide', dur: 0.45 }, layers: [] };
+    /* ── 2) تمهيد: 6 ث ── */
+    const s2 = { id: H.uid(), name: '2 · تمهيد', dur: 6, tr: { kind: 'slide', dur: 0.45 }, layers: [] };
     const bg2 = H.newLayer('bg', proj, { name: 'حوش البيت', p: { kind: 'hawsh' } });
     const c2 = ch(proj, 'sitt', 0.32, 0.33, 'الست'); standOn(proj, c2, 'hawsh');
     const c2b = ch(proj, 'teen', 0.66, 0.29, 'الولد'); standOn(proj, c2b, 'hawsh');
@@ -71,8 +71,8 @@
     c2.anim.x = [{ t: 0, v: W * 0.42, e: 'out' }, { t: 1.1, v: W * 0.32, e: 'out' }];
     c2b.anim.x = [{ t: 0, v: W * 0.56, e: 'out' }, { t: 1.1, v: W * 0.66, e: 'out' }];
 
-    /* ── ٣) الحدث الأساسي: ٨ ث ── */
-    const s3 = { id: H.uid(), name: '٣ · الحدث', dur: 8, tr: { kind: 'fade', dur: 0.5 }, layers: [] };
+    /* ── 3) الحدث الأساسي: 8 ث ── */
+    const s3 = { id: H.uid(), name: '3 · الحدث', dur: 8, tr: { kind: 'fade', dur: 0.5 }, layers: [] };
     const bg3 = H.newLayer('bg', proj, { name: 'استاد', p: { kind: 'stadium' } });
     const c3 = ch(proj, 'saye3', 0.34, 0.32, 'اللاعب'); standOn(proj, c3, 'stadium');
     const c3b = ch(proj, 'teen', 0.70, 0.28, 'الزميل'); standOn(proj, c3b, 'stadium');
@@ -86,8 +86,8 @@
     ball.anim.spin = [{ t: 0, v: 0, e: 'linear' }, { t: 8, v: 1080, e: 'linear' }];
     popIn(t3, 0.3, 0.5, 0.7);
 
-    /* ── ٤) التفصيلة: ٦ ث ── */
-    const s4 = { id: H.uid(), name: '٤ · التفصيلة', dur: 6, tr: { kind: 'slide', dur: 0.4 }, layers: [] };
+    /* ── 4) التفصيلة: 6 ث ── */
+    const s4 = { id: H.uid(), name: '4 · التفصيلة', dur: 6, tr: { kind: 'slide', dur: 0.4 }, layers: [] };
     const bg4 = H.newLayer('bg', proj, { name: 'فرن', p: { kind: 'bakery' } });
     const c4 = ch(proj, 'chef', 0.30, 0.34, 'الخبير'); standOn(proj, c4, 'bakery');
     const p4 = H.newLayer('prop', proj, { name: 'كشري', p: { kind: 'koshary', size: W * 0.26, x: W * 0.70, y: Hh * 0.80 } });
@@ -99,8 +99,8 @@
     p4.anim.scale = [{ t: 0.5, v: 0.7, e: 'back' }, { t: 1.2, v: 1, e: 'out' }];
     p4b.anim.scale = [{ t: 0.8, v: 0.7, e: 'back' }, { t: 1.5, v: 1, e: 'out' }];
 
-    /* ── ٥) القفلة: ٤ ث ── */
-    const s5 = { id: H.uid(), name: '٥ · قفلة', dur: 4, tr: { kind: 'fade', dur: 0.5 }, layers: [] };
+    /* ── 5) القفلة: 4 ث ── */
+    const s5 = { id: H.uid(), name: '5 · قفلة', dur: 4, tr: { kind: 'fade', dur: 0.5 }, layers: [] };
     const bg5 = H.newLayer('bg', proj, { name: 'كوبري بالليل', p: { kind: 'bridge' } });
     const c5 = ch(proj, 'saye3', 0.5, 0.30, 'البطل'); standOn(proj, c5, 'bridge');
     const t5 = txt(proj, 'اشترك في القناة', 76, 0.22, '#ffffff');
@@ -116,14 +116,14 @@
     proj.duration = 30;
     proj.layers = s1.layers;
 
-    /* موسيقى مربوطة على الـ٣٠ ثانية كلها */
+    /* موسيقى مربوطة على الـ30 ثانية كلها */
     warmMusic();
     const aud = H.newLayer('audio', proj, { name: 'موسيقى · مصرية شعبية', p: { src: MUS.id, in: 0, dur: 30, offset: 0, volume: 0.8, mute: '0' } });
     s1.layers.push(aud);
     return proj;
   }
 
-  H.TEMPLATES.push({ key: 'ep30', name: 'حلقة ٣٠ ث · ٥ مشاهد', desc: 'هوك · تمهيد · حدث · تفصيلة · قفلة — بأنتقالات وموسيقى شعبية', make: make });
+  H.TEMPLATES.push({ key: 'ep30', name: 'حلقة 30 ث · 5 مشاهد', desc: 'هوك · تمهيد · حدث · تفصيلة · قفلة — بأنتقالات وموسيقى شعبية', make: make });
 
   function injectButton() {
     const bar = document.querySelector('#addbar');

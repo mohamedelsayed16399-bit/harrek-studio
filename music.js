@@ -282,7 +282,7 @@
 
   function panelHtml() {
     return '<h3>موسيقى جاهزة</h3>' +
-      '<p class="sub">كل ستايل بيتولّد على جهازك، لوب ٤ بارات متكرر من غير قطع، وبيتحط كطبقة صوت عادية تقدر تقصها أو تهدّيها.</p>' +
+      '<p class="sub">كل ستايل بيتولّد على جهازك، لوب 4 بارات متكرر من غير قطع، وبيتحط كطبقة صوت عادية تقدر تقصها أو تهدّيها.</p>' +
       '<div class="tpl">' + Object.keys(STY).map(k =>
         '<button data-mst="' + k + '"' + (k === ST.key ? ' class="on"' : '') + '><b>' + STY[k].name + '</b><span>' + STY[k].bpm + ' نبضة</span></button>').join('') + '</div>' +
       '<div class="row" style="margin-top:10px"><label>الشدة</label><input id="mInt" type="range" min="0" max="1" step="0.05" value="' + ST.inten + '"><span id="mIntV">' + Math.round(ST.inten * 100) + '%</span></div>' +
