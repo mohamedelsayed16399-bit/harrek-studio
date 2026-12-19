@@ -30,6 +30,11 @@ self.onmessage = async ({data}) => {
       state.ctx = state.canvas.getContext('2d', {alpha:false});
       await loadFonts();
       self.postMessage({ready: true});
+    } else if (data.kind === 'imgs') {
+      /* صور المستخدم بتيجي كـImageBitmap من الـmain thread، وبتتحط في نفس الكاش اللي
+         imgResolve بيقرأ منه — فالرسم في الوركر بيلاقيها زي ما بيلاقي الصور العادية */
+      (data.items || []).forEach(it => { try { if (it && it.src && it.bmp) IMG_CACHE[it.src] = it.bmp; } catch (e) {} });
+      self.postMessage({ ok: true });
     } else if (data.kind === 'frame') {
       const s = state;
       drawExportFrame(s.ctx, s.proj, data.t, s.w, s.h, s.bars);
