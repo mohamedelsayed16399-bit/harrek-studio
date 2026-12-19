@@ -1,7 +1,7 @@
 /* حرّك — عامل خدمة للأوفلاين
    الصفحة نفسها: شبكة الأول (عشان التحديثات توصل على طول) والكاش احتياطي.
    الملفات التانية: الكاش الأول. */
-const CACHE = 'harrek-v244';
+const CACHE = 'harrek-v245';
 const CORE = ['./render-worker.js', './worker-grade.js', './chars.js', './index.html', './app.css', './app-core.js', './app-scene.js', './app-anim.js', './app-export.js', './app-ui.js', './app-ui-inspector.js', './app-ui-media.js', './app-ui-share.js', './app-ui-events.js', './app-ui-extra.js', './mp4-muxer.v1.min.js', './bg-eg.js', './music.js', './episode.js', './kufi.js', './fonts2a.js', './fonts2b.js',
   './manifest.webmanifest', './bg-street-night.svg', './bg-room.svg'];
 
